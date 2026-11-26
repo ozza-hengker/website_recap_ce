@@ -15,7 +15,7 @@
 
     <!-- SCRIPT PENGHANCUR CACHE ABSOLUT -->
     <script>
-        const currentVersion = 'v=ux_v8';
+        const currentVersion = 'v=ux_v9';
         if (!window.location.search.includes(currentVersion)) {
             window.location.replace(window.location.pathname + '?' + currentVersion);
         }
@@ -4300,6 +4300,7 @@
         window.initKenanganView = initKenanganView;
 
         function openKenanganFromLogin() {
+            document.body.style.backgroundColor = '#060913';
             document.getElementById('login-screen')?.classList.add('hidden');
             document.getElementById('app-screen')?.classList.remove('hidden');
             document.querySelector('#app-screen > header')?.classList.add('hidden');
@@ -4315,6 +4316,7 @@
 
         function closeKenanganToLogin() {
             pauseKenanganAudio();
+            document.body.style.backgroundColor = '';
             document.getElementById('view-kenangan')?.classList.add('hidden');
             document.getElementById('app-screen')?.classList.add('hidden');
             document.querySelector('#app-screen > header')?.classList.remove('hidden');
