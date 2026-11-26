@@ -15,7 +15,7 @@
 
     <!-- SCRIPT PENGHANCUR CACHE ABSOLUT -->
     <script>
-        const currentVersion = 'v=ux_v9';
+        const currentVersion = 'v=ux_v10';
         if (!window.location.search.includes(currentVersion)) {
             window.location.replace(window.location.pathname + '?' + currentVersion);
         }
@@ -579,6 +579,19 @@
             transition: opacity 1.3s ease;
             pointer-events: none;
         }
+        @keyframes lockedShake {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            20% { transform: translateX(-6px) rotate(-3deg); }
+            40% { transform: translateX(6px) rotate(3deg); }
+            60% { transform: translateX(-4px) rotate(-2deg); }
+            80% { transform: translateX(4px) rotate(2deg); }
+        }
+        @keyframes keyFloat {
+            0%, 100% { transform: translateY(0px) rotate(-12deg); }
+            50% { transform: translateY(-8px) rotate(6deg); }
+        }
+        .chest-shake { animation: lockedShake 0.45s ease-in-out; }
+        .key-float { animation: keyFloat 2.8s ease-in-out infinite; }
     </style>
     <script src="assets/kenangan/manifest.js"></script>
 </head>
@@ -1821,6 +1834,34 @@
                             di Creative Enterprise 2026.
                         </p>
 
+                        <!-- Locked Treasure Chest Visual -->
+                        <div class="pt-1 flex flex-col items-center space-y-2">
+                            <button type="button" onclick="nudgeLockedChest()" id="locked-chest-btn" class="group relative focus:outline-none">
+                                <div class="relative w-32 h-28 mx-auto flex flex-col items-center justify-end">
+                                    <!-- Floating Golden Key (Dimmed/Waiting) -->
+                                    <div class="absolute -top-3 -right-5 z-30 key-float opacity-75 group-hover:opacity-100 transition-opacity">
+                                        <div class="w-9 h-9 rounded-full bg-amber-400/15 border border-amber-300/40 flex items-center justify-center shadow-lg">
+                                            <i data-lucide="key-round" class="w-4 h-4 text-amber-300"></i>
+                                        </div>
+                                    </div>
+                                    <!-- Chest Lid -->
+                                    <div class="w-28 h-8 bg-gradient-to-r from-amber-800 via-amber-700 to-amber-800 rounded-t-2xl border-2 border-amber-400/50 relative z-20 flex items-center justify-center shadow-md">
+                                        <div class="w-5 h-full bg-amber-400/35"></div>
+                                    </div>
+                                    <!-- Chest Body + Padlock -->
+                                    <div class="w-28 h-16 bg-gradient-to-b from-amber-900 to-slate-900 rounded-b-xl border-2 border-t-0 border-amber-400/40 relative z-10 flex items-center justify-center shadow-2xl">
+                                        <div class="w-5 h-full bg-amber-400/25"></div>
+                                        <div class="absolute -top-3 w-8 h-8 rounded-full bg-slate-900 border-2 border-amber-300/80 flex items-center justify-center shadow-lg">
+                                            <i data-lucide="lock" class="w-4 h-4 text-amber-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </button>
+                            <p id="locked-chest-hint" class="text-xs text-amber-200/80 font-medium transition-all">
+                                Peti kenangan masih terkunci — klik untuk cek
+                            </p>
+                        </div>
+
                         <!-- Countdown Boxes -->
                         <div class="grid grid-cols-4 gap-3 md:gap-5 pt-2 max-w-lg mx-auto">
                             <div class="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-3 md:p-5">
@@ -1874,39 +1915,39 @@
                         <div class="space-y-2">
                             <p class="text-xs uppercase tracking-[0.25em] text-amber-300 font-bold">15 Desember 2026 ·
                                 Waktunya Tiba</p>
-                            <h2 class="text-2xl md:text-4xl font-black text-white">Ada Satu Kado Terakhir Buat Kita
-                                Semua</h2>
-                            <p class="text-sm text-slate-300">Klik kotak hadiah di bawah untuk membuka kenangan kita.
+                            <h2 class="text-2xl md:text-4xl font-black text-white">Kunci Sudah Terbuka!</h2>
+                            <p class="text-sm text-slate-300">Klik peti harta karun di bawah untuk membuka semua kenangan kita.
                             </p>
                         </div>
 
                         <button id="gift-box-btn" onclick="openKenanganGift()"
                             class="gift-box-btn group relative mx-auto block focus:outline-none">
                             <div class="gift-float relative w-44 h-44 mx-auto flex flex-col items-center justify-end">
+                                <!-- Unlocked Floating Key -->
+                                <div class="absolute -top-4 right-2 z-30 key-float">
+                                    <div class="w-10 h-10 rounded-full bg-amber-400/25 border border-amber-300 flex items-center justify-center shadow-[0_0_20px_rgba(251,191,36,0.6)]">
+                                        <i data-lucide="key-round" class="w-5 h-5 text-amber-200"></i>
+                                    </div>
+                                </div>
                                 <!-- Lid -->
                                 <div id="gift-lid"
-                                    class="w-44 h-12 bg-gradient-to-r from-rose-600 via-rose-500 to-amber-500 rounded-xl shadow-lg border border-white/20 relative z-20 flex items-center justify-center">
-                                    <div class="w-8 h-full bg-amber-300/90"></div>
-                                    <div class="absolute -top-5 flex gap-1">
-                                        <div
-                                            class="w-7 h-6 rounded-full border-4 border-amber-300 bg-rose-500/40 -rotate-12">
-                                        </div>
-                                        <div
-                                            class="w-7 h-6 rounded-full border-4 border-amber-300 bg-rose-500/40 rotate-12">
-                                        </div>
-                                    </div>
+                                    class="w-44 h-12 bg-gradient-to-r from-amber-600 via-amber-500 to-rose-500 rounded-t-3xl rounded-b-md shadow-lg border-2 border-amber-300/70 relative z-20 flex items-center justify-center">
+                                    <div class="w-8 h-full bg-amber-200/80"></div>
                                 </div>
                                 <!-- Box Body -->
                                 <div
-                                    class="w-40 h-28 bg-gradient-to-b from-rose-700 to-rose-900 rounded-b-2xl shadow-2xl border border-white/15 relative z-10 flex items-center justify-center gift-glow">
-                                    <div class="w-8 h-full bg-amber-300/90"></div>
+                                    class="w-40 h-28 bg-gradient-to-b from-amber-800 to-slate-900 rounded-b-2xl shadow-2xl border-2 border-t-0 border-amber-300/60 relative z-10 flex items-center justify-center gift-glow">
+                                    <div class="w-8 h-full bg-amber-200/40"></div>
+                                    <div class="absolute -top-4 w-10 h-10 rounded-full bg-emerald-500/25 border-2 border-emerald-300 flex items-center justify-center shadow-lg">
+                                        <i data-lucide="unlock" class="w-5 h-5 text-emerald-300"></i>
+                                    </div>
                                     <i data-lucide="sparkles"
                                         class="w-6 h-6 text-amber-200 absolute bottom-3 right-3 opacity-80"></i>
                                 </div>
                             </div>
                         </button>
 
-                        <p class="text-xs text-slate-400 animate-pulse">Sentuh atau klik kotak hadiahnya 🎁</p>
+                        <p class="text-xs text-amber-200 animate-pulse">Sentuh peti harta karun untuk membuka ✨</p>
                     </div>
 
                     <!-- Congrats Splash right after opening -->
@@ -4298,6 +4339,21 @@
             }
         }
         window.initKenanganView = initKenanganView;
+
+        function nudgeLockedChest() {
+            const btn = document.getElementById('locked-chest-btn');
+            const hint = document.getElementById('locked-chest-hint');
+            if (btn) {
+                btn.classList.remove('chest-shake');
+                void btn.offsetWidth;
+                btn.classList.add('chest-shake');
+            }
+            if (hint) {
+                hint.textContent = 'Sabar ya... gemboknya baru terbuka 15 Desember 2026 pukul 23:59 WIB 🔒';
+                hint.className = 'text-xs text-rose-300 font-semibold transition-all';
+            }
+        }
+        window.nudgeLockedChest = nudgeLockedChest;
 
         function openKenanganFromLogin() {
             document.body.style.backgroundColor = '#060913';
