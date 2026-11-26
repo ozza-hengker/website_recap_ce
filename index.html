@@ -15,7 +15,7 @@
 
     <!-- SCRIPT PENGHANCUR CACHE ABSOLUT -->
     <script>
-        const currentVersion = 'v=ux_v10';
+        const currentVersion = 'v=ux_v11';
         if (!window.location.search.includes(currentVersion)) {
             window.location.replace(window.location.pathname + '?' + currentVersion);
         }
@@ -27,6 +27,8 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Chart.js CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <!-- GSAP 3 Motion Engine -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
     <!-- Google Font Inter & Playfair Display -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link
@@ -564,8 +566,8 @@
         .cinema-slide-layer {
             position: absolute;
             inset: 0;
-            transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s ease, filter 0.85s ease;
             will-change: transform, opacity;
+            backface-visibility: hidden;
         }
 
         .cinema-bg-layer {
@@ -590,8 +592,36 @@
             0%, 100% { transform: translateY(0px) rotate(-12deg); }
             50% { transform: translateY(-8px) rotate(6deg); }
         }
+        @keyframes keyOrbitSpin {
+            0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+            25% { transform: translate(-18px, 10px) rotate(90deg) scale(1.18); }
+            50% { transform: translate(-28px, 22px) rotate(180deg) scale(1.28); }
+            75% { transform: translate(-16px, 18px) rotate(270deg) scale(1.22); }
+            100% { transform: translate(0, 0) rotate(360deg) scale(1); }
+        }
         .chest-shake { animation: lockedShake 0.45s ease-in-out; }
         .key-float { animation: keyFloat 2.8s ease-in-out infinite; }
+        .key-arriving {
+            animation: keyOrbitSpin 1.3s linear infinite !important;
+            opacity: 1 !important;
+            filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.9));
+        }
+        @keyframes eqBarBounce {
+            0%, 100% { transform: scaleY(0.3); }
+            50% { transform: scaleY(1); }
+        }
+        .eq-bar {
+            width: 3px;
+            height: 12px;
+            border-radius: 9999px;
+            background: #34d399;
+            transform-origin: bottom;
+            animation: eqBarBounce 0.75s ease-in-out infinite;
+        }
+        .eq-paused .eq-bar {
+            animation-play-state: paused;
+            transform: scaleY(0.25);
+        }
     </style>
     <script src="assets/kenangan/manifest.js"></script>
 </head>
@@ -1834,32 +1864,97 @@
                             di Creative Enterprise 2026.
                         </p>
 
-                        <!-- Locked Treasure Chest Visual -->
-                        <div class="pt-1 flex flex-col items-center space-y-2">
+                        <!-- Ornate Custom SVG Treasure Chest + Pop-up Chat + Hidden Arriving Key -->
+                        <div class="pt-2 flex flex-col items-center space-y-3 relative">
+                            <!-- Playful Pop-up Chat Bubble -->
+                            <div id="chest-chat-bubble" class="opacity-0 pointer-events-none px-4 py-2 rounded-2xl rounded-bl-sm bg-slate-900/95 border border-amber-300/40 text-amber-100 text-xs font-semibold shadow-[0_10px_30px_rgba(0,0,0,0.6)] max-w-xs relative z-40 mb-1">
+                                <span id="chest-chat-text">Eits, tunggu tanggal mainnya dulu ya 😏🔒</span>
+                            </div>
+
                             <button type="button" onclick="nudgeLockedChest()" id="locked-chest-btn" class="group relative focus:outline-none">
-                                <div class="relative w-32 h-28 mx-auto flex flex-col items-center justify-end">
-                                    <!-- Floating Golden Key (Dimmed/Waiting) -->
-                                    <div class="absolute -top-3 -right-5 z-30 key-float opacity-75 group-hover:opacity-100 transition-opacity">
-                                        <div class="w-9 h-9 rounded-full bg-amber-400/15 border border-amber-300/40 flex items-center justify-center shadow-lg">
-                                            <i data-lucide="key-round" class="w-4 h-4 text-amber-300"></i>
-                                        </div>
+                                <div class="relative w-52 h-44 mx-auto flex items-center justify-center">
+                                    <!-- Ambient Glow Behind Chest -->
+                                    <div id="chest-ambient-glow" class="absolute inset-4 rounded-full bg-amber-500/15 blur-2xl transition-all duration-700"></div>
+                                    <!-- Particle Burst Layer -->
+                                    <div id="chest-particles" class="absolute inset-0 pointer-events-none overflow-visible z-30"></div>
+
+                                    <!-- Ornate Golden Key SVG (Hidden until <= 10s!) -->
+                                    <div id="countdown-arriving-key" class="absolute -top-2 right-1 z-30 pointer-events-none opacity-0" style="transform: translate(40px, -60px) scale(0.4); filter: drop-shadow(0 0 14px rgba(251,191,36,0.75));">
+                                        <svg width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <defs>
+                                                <linearGradient id="keyGold" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                                                    <stop offset="0%" stop-color="#FEF08A"/>
+                                                    <stop offset="50%" stop-color="#F59E0B"/>
+                                                    <stop offset="100%" stop-color="#B45309"/>
+                                                </linearGradient>
+                                            </defs>
+                                            <circle cx="20" cy="20" r="11" stroke="url(#keyGold)" stroke-width="4.5" fill="rgba(251,191,36,0.15)"/>
+                                            <circle cx="20" cy="20" r="4" fill="#FEF08A"/>
+                                            <path d="M28 28L52 52M44 44L50 38M49 49L55 43" stroke="url(#keyGold)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
                                     </div>
-                                    <!-- Chest Lid -->
-                                    <div class="w-28 h-8 bg-gradient-to-r from-amber-800 via-amber-700 to-amber-800 rounded-t-2xl border-2 border-amber-400/50 relative z-20 flex items-center justify-center shadow-md">
-                                        <div class="w-5 h-full bg-amber-400/35"></div>
-                                    </div>
-                                    <!-- Chest Body + Padlock -->
-                                    <div class="w-28 h-16 bg-gradient-to-b from-amber-900 to-slate-900 rounded-b-xl border-2 border-t-0 border-amber-400/40 relative z-10 flex items-center justify-center shadow-2xl">
-                                        <div class="w-5 h-full bg-amber-400/25"></div>
-                                        <div class="absolute -top-3 w-8 h-8 rounded-full bg-slate-900 border-2 border-amber-300/80 flex items-center justify-center shadow-lg">
-                                            <i data-lucide="lock" class="w-4 h-4 text-amber-300"></i>
-                                        </div>
-                                    </div>
+
+                                    <!-- Ornate Treasure Chest SVG -->
+                                    <svg id="chest-svg" width="168" height="140" viewBox="0 0 168 140" fill="none" xmlns="http://www.w3.org/2000/svg" class="relative z-10 overflow-visible">
+                                        <defs>
+                                            <linearGradient id="woodDark" x1="0" y1="40" x2="0" y2="130" gradientUnits="userSpaceOnUse">
+                                                <stop offset="0%" stop-color="#78350F"/>
+                                                <stop offset="100%" stop-color="#271206"/>
+                                            </linearGradient>
+                                            <linearGradient id="woodLid" x1="0" y1="15" x2="0" y2="65" gradientUnits="userSpaceOnUse">
+                                                <stop offset="0%" stop-color="#B45309"/>
+                                                <stop offset="100%" stop-color="#451A03"/>
+                                            </linearGradient>
+                                            <linearGradient id="goldTrim" x1="0" y1="0" x2="168" y2="140" gradientUnits="userSpaceOnUse">
+                                                <stop offset="0%" stop-color="#FDE68A"/>
+                                                <stop offset="50%" stop-color="#F59E0B"/>
+                                                <stop offset="100%" stop-color="#92400E"/>
+                                            </linearGradient>
+                                            <radialGradient id="innerLight" cx="50%" cy="60%" r="55%">
+                                                <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
+                                                <stop offset="50%" stop-color="#F59E0B" stop-opacity="0.5"/>
+                                                <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+                                            </radialGradient>
+                                        </defs>
+
+                                        <!-- Golden Light Rays (Hidden until unlock) -->
+                                        <g id="chest-light-rays" opacity="0">
+                                            <polygon points="84,65 18,-15 58,-20" fill="url(#innerLight)"/>
+                                            <polygon points="84,65 68,-25 100,-25" fill="url(#innerLight)"/>
+                                            <polygon points="84,65 110,-20 150,-15" fill="url(#innerLight)"/>
+                                        </g>
+
+                                        <!-- Chest Base -->
+                                        <rect x="20" y="64" width="128" height="62" rx="10" fill="url(#woodDark)" stroke="url(#goldTrim)" stroke-width="3.5"/>
+                                        <rect x="44" y="64" width="12" height="62" fill="url(#goldTrim)" opacity="0.85"/>
+                                        <rect x="112" y="64" width="12" height="62" fill="url(#goldTrim)" opacity="0.85"/>
+                                        <line x1="22" y1="95" x2="146" y2="95" stroke="#1C0D04" stroke-width="2" opacity="0.6"/>
+
+                                        <!-- Chest Lid (Animates upward/open) -->
+                                        <g id="chest-lid-svg" style="transform-origin: 84px 64px;">
+                                            <path d="M16 64 C16 32, 42 20, 84 20 C126 20, 152 32, 152 64 Z" fill="url(#woodLid)" stroke="url(#goldTrim)" stroke-width="3.5"/>
+                                            <path d="M44 26 L56 24 L56 64 L44 64 Z" fill="url(#goldTrim)" opacity="0.85"/>
+                                            <path d="M112 24 L124 26 L124 64 L112 64 Z" fill="url(#goldTrim)" opacity="0.85"/>
+                                            <rect x="16" y="58" width="136" height="8" rx="3" fill="url(#goldTrim)"/>
+                                        </g>
+
+                                        <!-- Padlock Group -->
+                                        <g id="chest-padlock-svg" style="transform-origin: 84px 72px;">
+                                            <path id="padlock-shackle" d="M74 62 V53 C74 47, 94 47, 94 53 V62" stroke="#FDE68A" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+                                            <rect x="69" y="60" width="30" height="26" rx="6" fill="#0F172A" stroke="url(#goldTrim)" stroke-width="3"/>
+                                            <circle cx="84" cy="70" r="3.5" fill="#FDE68A"/>
+                                            <path d="M84 72 L82 80 H86 Z" fill="#FDE68A"/>
+                                        </g>
+                                    </svg>
                                 </div>
                             </button>
-                            <p id="locked-chest-hint" class="text-xs text-amber-200/80 font-medium transition-all">
+                            <p id="locked-chest-hint" class="text-xs text-amber-200/85 font-medium transition-all">
                                 Peti kenangan masih terkunci — klik untuk cek
                             </p>
+                            <div id="key-journey-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[11px] text-slate-300 font-medium max-w-md mx-auto">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse flex-shrink-0"></span>
+                                <span id="key-journey-text">Kuncinya lagi dalam perjalanan menuju peti ini...</span>
+                            </div>
                         </div>
 
                         <!-- Countdown Boxes -->
@@ -1922,28 +2017,49 @@
 
                         <button id="gift-box-btn" onclick="openKenanganGift()"
                             class="gift-box-btn group relative mx-auto block focus:outline-none">
-                            <div class="gift-float relative w-44 h-44 mx-auto flex flex-col items-center justify-end">
-                                <!-- Unlocked Floating Key -->
-                                <div class="absolute -top-4 right-2 z-30 key-float">
-                                    <div class="w-10 h-10 rounded-full bg-amber-400/25 border border-amber-300 flex items-center justify-center shadow-[0_0_20px_rgba(251,191,36,0.6)]">
-                                        <i data-lucide="key-round" class="w-5 h-5 text-amber-200"></i>
-                                    </div>
-                                </div>
-                                <!-- Lid -->
-                                <div id="gift-lid"
-                                    class="w-44 h-12 bg-gradient-to-r from-amber-600 via-amber-500 to-rose-500 rounded-t-3xl rounded-b-md shadow-lg border-2 border-amber-300/70 relative z-20 flex items-center justify-center">
-                                    <div class="w-8 h-full bg-amber-200/80"></div>
-                                </div>
-                                <!-- Box Body -->
-                                <div
-                                    class="w-40 h-28 bg-gradient-to-b from-amber-800 to-slate-900 rounded-b-2xl shadow-2xl border-2 border-t-0 border-amber-300/60 relative z-10 flex items-center justify-center gift-glow">
-                                    <div class="w-8 h-full bg-amber-200/40"></div>
-                                    <div class="absolute -top-4 w-10 h-10 rounded-full bg-emerald-500/25 border-2 border-emerald-300 flex items-center justify-center shadow-lg">
-                                        <i data-lucide="unlock" class="w-5 h-5 text-emerald-300"></i>
-                                    </div>
-                                    <i data-lucide="sparkles"
-                                        class="w-6 h-6 text-amber-200 absolute bottom-3 right-3 opacity-80"></i>
-                                </div>
+                            <div class="gift-float relative w-52 h-44 mx-auto flex items-center justify-center">
+                                <div class="absolute inset-3 rounded-full bg-amber-400/25 blur-2xl animate-pulse"></div>
+                                <div id="gift-particles" class="absolute inset-0 pointer-events-none overflow-visible z-30"></div>
+                                <svg width="186" height="156" viewBox="0 0 168 140" fill="none" xmlns="http://www.w3.org/2000/svg" class="relative z-10 overflow-visible drop-shadow-[0_15px_35px_rgba(251,191,36,0.35)]">
+                                    <defs>
+                                        <linearGradient id="woodDark2" x1="0" y1="40" x2="0" y2="130" gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#78350F"/>
+                                            <stop offset="100%" stop-color="#271206"/>
+                                        </linearGradient>
+                                        <linearGradient id="woodLid2" x1="0" y1="15" x2="0" y2="65" gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#B45309"/>
+                                            <stop offset="100%" stop-color="#451A03"/>
+                                        </linearGradient>
+                                        <linearGradient id="goldTrim2" x1="0" y1="0" x2="168" y2="140" gradientUnits="userSpaceOnUse">
+                                            <stop offset="0%" stop-color="#FDE68A"/>
+                                            <stop offset="50%" stop-color="#F59E0B"/>
+                                            <stop offset="100%" stop-color="#92400E"/>
+                                        </linearGradient>
+                                        <radialGradient id="innerLight2" cx="50%" cy="60%" r="55%">
+                                            <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
+                                            <stop offset="50%" stop-color="#F59E0B" stop-opacity="0.5"/>
+                                            <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+                                        </radialGradient>
+                                    </defs>
+                                    <!-- Golden Light Rays (Burst on click) -->
+                                    <g id="gift-light-rays" opacity="0.35">
+                                        <polygon points="84,65 18,-15 58,-20" fill="url(#innerLight2)"/>
+                                        <polygon points="84,65 68,-25 100,-25" fill="url(#innerLight2)"/>
+                                        <polygon points="84,65 110,-20 150,-15" fill="url(#innerLight2)"/>
+                                    </g>
+                                    <!-- Chest Base -->
+                                    <rect x="20" y="64" width="128" height="62" rx="10" fill="url(#woodDark2)" stroke="url(#goldTrim2)" stroke-width="3.5"/>
+                                    <rect x="44" y="64" width="12" height="62" fill="url(#goldTrim2)" opacity="0.85"/>
+                                    <rect x="112" y="64" width="12" height="62" fill="url(#goldTrim2)" opacity="0.85"/>
+                                    <line x1="22" y1="95" x2="146" y2="95" stroke="#1C0D04" stroke-width="2" opacity="0.6"/>
+                                    <!-- Chest Lid (Slightly ajar, bursts open on click) -->
+                                    <g id="gift-lid" style="transform-origin: 84px 64px; transform: translateY(-4px) rotate(-3deg);">
+                                        <path d="M16 64 C16 32, 42 20, 84 20 C126 20, 152 32, 152 64 Z" fill="url(#woodLid2)" stroke="url(#goldTrim2)" stroke-width="3.5"/>
+                                        <path d="M44 26 L56 24 L56 64 L44 64 Z" fill="url(#goldTrim2)" opacity="0.85"/>
+                                        <path d="M112 24 L124 26 L124 64 L112 64 Z" fill="url(#goldTrim2)" opacity="0.85"/>
+                                        <rect x="16" y="58" width="136" height="8" rx="3" fill="url(#goldTrim2)"/>
+                                    </g>
+                                </svg>
                             </div>
                         </button>
 
@@ -2020,9 +2136,13 @@
                                                 <div class="text-xs text-slate-300/80 truncate">Creative Enterprise 2026
                                                 </div>
                                                 <div
-                                                    class="text-[10px] text-amber-300/90 font-semibold mt-1 flex items-center gap-1.5">
-                                                    <span id="kenangan-audio-status"
-                                                        class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                                    class="text-[10px] text-amber-300/90 font-semibold mt-1 flex items-center gap-2">
+                                                    <span id="cinema-eq-bars" class="inline-flex items-end gap-[2px] h-3">
+                                                        <span class="eq-bar" style="animation-delay:0ms"></span>
+                                                        <span class="eq-bar" style="animation-delay:180ms"></span>
+                                                        <span class="eq-bar" style="animation-delay:340ms"></span>
+                                                    </span>
+                                                    <span id="kenangan-audio-status" class="hidden"></span>
                                                     <span id="cinema-slide-counter">Momen 1</span>
                                                 </div>
                                             </div>
@@ -2069,19 +2189,21 @@
                                             <span class="text-[11px] text-slate-300/70">Klik foto untuk perbesar</span>
                                         </div>
                                         <div onclick="openCurrentCinemaLightbox()" id="cinema-stage-frame"
+                                            style="perspective: 1100px;"
                                             class="cursor-pointer rounded-2xl md:rounded-3xl overflow-hidden bg-black/55 border border-white/15 shadow-[0_25px_65px_-15px_rgba(0,0,0,0.9)] aspect-[16/10] relative group">
                                             <div id="cinema-layer-a"
-                                                class="cinema-slide-layer flex items-center justify-center opacity-100"
-                                                style="transform: translateX(0) scale(1);">
+                                                class="cinema-slide-layer flex items-center justify-center">
                                                 <img id="cinema-img-a" src="LOGO%20CE.png" alt="Kenangan CE 2026"
                                                     class="w-full h-full object-cover object-center">
                                             </div>
                                             <div id="cinema-layer-b"
-                                                class="cinema-slide-layer flex items-center justify-center opacity-0"
-                                                style="transform: translateX(105%) scale(0.94);">
+                                                class="cinema-slide-layer flex items-center justify-center"
+                                                style="opacity: 0;">
                                                 <img id="cinema-img-b" src="LOGO%20CE.png" alt="Kenangan CE 2026"
                                                     class="w-full h-full object-cover object-center">
                                             </div>
+                                            <!-- Cinematic Light Sheen Sweep -->
+                                            <div id="cinema-sheen" class="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/15 to-transparent -skew-x-12 opacity-0"></div>
                                         </div>
                                     </div>
 
@@ -2992,6 +3114,24 @@
             document.querySelectorAll('#app-screen > nav').forEach(n => n.classList.remove('!hidden'));
             startSync();
             setTimeout(() => safeCreateIcons(), 50);
+
+            // H+1 Demisioner playful Easter egg for PJ/Pengurus who still log in
+            if (role !== 'GUEST' && typeof DEMISIONER_TARGET_MS !== 'undefined' && Date.now() >= DEMISIONER_TARGET_MS + 86400000) {
+                const postDemisMsgs = [
+                    `CIEEE masih login di ${role}, kangen prokeran yaa? Udah demisioner padahal wkwk 😂`,
+                    `Waduh ${role} masih ngecek portal nih... belum move on dari proker ya? 🤭`,
+                    `Eh ${role} ngapain login lagi, LPJ udah beres kan? Kangen ngurusin CE yaa 👀💛`,
+                    `Halo demisioner ${role}! Niatnya cuma ngecek atau emang kangen begadang ngurus proker? 😅`,
+                    `Ketahuan! ${role} masih sering buka portal ya... tenang, kenangannya nggak ke mana-mana kok 💛`,
+                    `Udah resmi purna tugas nih ${role}, masih aja nyariin kerjaan di portal wkwk 🤣`,
+                    `Kangen rekap duit ${role} ya? Sama kok, kangen suasana rapatnya juga 🥺✨`,
+                    `Login mulu ${role}, jangan-jangan kangen ditegur bendahara nih 😜`,
+                    `Selamat datang kembali, ${role}! Walaupun udah demis, portal ini tetap terbuka buat bernostalgia 💛`,
+                    `Cie ${role} masih mampir... santai aja, nggak ada deadline lagi kok sekarang 😌🎉`
+                ];
+                const pick = postDemisMsgs[Math.floor(Math.random() * postDemisMsgs.length)];
+                setTimeout(() => showToast(pick, 'info'), 900);
+            }
         }
         window.login = login;
 
@@ -4253,15 +4393,26 @@
         // KENANGAN & DEMISIONER CREATIVE ENTERPRISE 2026
         // =========================================================================
         const DEMISIONER_TARGET_MS = new Date('2026-12-15T23:59:00+07:00').getTime();
+        let localUnlockTargetMs = null;
         let kenanganTimer = null;
         let kenanganPreviewMode = false;
         let kenanganGiftOpened = false;
+        let kenanganUnlockingStarted = false;
         let kenanganActiveAlbum = 'ALL';
         let kenanganLightboxList = [];
         let kenanganLightboxIdx = 0;
 
+        function getEffectiveTargetMs() {
+            const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+            if (isLocal && window.location.search.includes('unlock=1')) {
+                if (!localUnlockTargetMs) localUnlockTargetMs = Date.now() + 16500;
+                return localUnlockTargetMs;
+            }
+            return DEMISIONER_TARGET_MS;
+        }
+
         function isDemisionerReached() {
-            return Date.now() >= DEMISIONER_TARGET_MS;
+            return Date.now() >= getEffectiveTargetMs();
         }
 
         function setKenanganStage(stage) {
@@ -4295,16 +4446,71 @@
             safeCreateIcons();
         }
 
+        function getKeyJourneyStory(diffMs) {
+            const days = diffMs / (1000 * 60 * 60 * 24);
+            if (diffMs <= 10500) return '🗝️ Sisa 10 detik! Kuncinya lagi berputar mencari lubang gembok...';
+            if (diffMs <= 15500) return '✨ Sisa 15 detik! Setelah perjalanan panjang, kuncinya akhirnya sampai!';
+            if (days <= 1) return '🗝️ H-1: Besok malam waktunya tiba. Kuncinya udah di depan pintu, tinggal selangkah lagi...';
+            if (days <= 3) return '🗝️ H-3: Tinggal beberapa hari lagi, cahaya kuncinya udah mulai kelihatan dari jauh...';
+            if (days <= 7) return '🗝️ H-7: Kuncinya sempat nyasar di tengah sibuknya kuliah & rapat, tapi tetap jalan terus...';
+            if (days <= 10) return '🗝️ H-10: Kuncinya udah selesai ditempa, sekarang lagi nyari jalan pulang ke peti ini...';
+            return '🗝️ Persiapan: Kuncinya lagi ditempa dari semua tawa, capek, dan cerita kita di 2026...';
+        }
+
+        function startKeyApproachAt15s() {
+            const keyEl = document.getElementById('countdown-arriving-key');
+            if (!keyEl || keyEl.dataset.approaching === '1') return;
+            keyEl.dataset.approaching = '1';
+            showChestChatBubble('Setelah perjalanan panjang... kuncinya akhirnya datang! ✨🗝️');
+            if (typeof gsap !== 'undefined') {
+                gsap.fromTo(keyEl,
+                    { opacity: 0, x: 90, y: -90, scale: 0.3, rotation: -90 },
+                    { opacity: 0.9, x: 10, y: -15, scale: 0.95, rotation: 15, duration: 2.5, ease: 'power2.out' }
+                );
+            }
+        }
+
         function updateKenanganCountdown() {
-            const diff = DEMISIONER_TARGET_MS - Date.now();
+            const diff = getEffectiveTargetMs() - Date.now();
+            const hintEl = document.getElementById('locked-chest-hint');
+            const journeyEl = document.getElementById('key-journey-text');
+
             if (diff <= 0) {
                 clearInterval(kenanganTimer);
                 kenanganTimer = null;
-                if (!kenanganGiftOpened && activeTab === 'kenangan') {
-                    setKenanganStage('gift');
+                if (!kenanganUnlockingStarted) {
+                    kenanganUnlockingStarted = true;
+                    const sEl = document.getElementById('cd-seconds');
+                    if (sEl) sEl.textContent = '00';
+                    if (journeyEl) journeyEl.textContent = '✨ D-Day! Kuncinya berhasil membuka peti kenangan Creative Enterprise 2026!';
+                    playChestUnlockSequence();
+                    setTimeout(() => {
+                        if (!kenanganGiftOpened && activeTab === 'kenangan') {
+                            setKenanganStage('gift');
+                        }
+                    }, 2200);
                 }
                 return;
             }
+
+            if (journeyEl) {
+                journeyEl.textContent = getKeyJourneyStory(diff);
+            }
+
+            if (diff <= 15500 && diff > 10500) {
+                startKeyApproachAt15s();
+                if (hintEl) {
+                    hintEl.textContent = 'Lihat ke atas... kuncinya sedang meluncur datang! ✨';
+                    hintEl.className = 'text-xs text-amber-200 font-semibold transition-all';
+                }
+            } else if (diff <= 10500) {
+                startKeyArrivalChoreography();
+                if (hintEl) {
+                    hintEl.textContent = 'Kunci emas sedang berputar membuka gembok... ✨';
+                    hintEl.className = 'text-xs text-amber-300 font-bold animate-pulse transition-all';
+                }
+            }
+
             const days = Math.floor(diff / (1000 * 60 * 60 * 24));
             const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
             const mins = Math.floor((diff / (1000 * 60)) % 60);
@@ -4318,7 +4524,13 @@
             if (dEl) dEl.textContent = pad(days);
             if (hEl) hEl.textContent = pad(hours);
             if (mEl) mEl.textContent = pad(mins);
-            if (sEl) sEl.textContent = pad(secs);
+            if (sEl) {
+                sEl.textContent = pad(secs);
+                if (typeof gsap !== 'undefined') {
+                    gsap.fromTo(sEl, { scale: 1.12 }, { scale: 1, duration: 0.28, ease: 'power2.out' });
+                }
+            }
+            startChestIdleFloat();
         }
 
         function initKenanganView() {
@@ -4340,20 +4552,154 @@
         }
         window.initKenanganView = initKenanganView;
 
+        let keyArrivalTl = null;
+        let chestNudgeCount = 0;
+        let chestFloatTween = null;
+        let chestBubbleTimer = null;
+        const CHEST_TEASE_MESSAGES = [
+            'Eits, jangan kepo dulu! Tunggu tanggal mainnya aja ya 😏🔒',
+            'Udah dibilangin tunggu 15 Des 23:59 WIB, masih aja diklik wkwk 😂',
+            'Kuncinya belum nyampe... lagi berjuang nembus macet di jalan 🗝️✨',
+            'Seriusan belum bisa dibuka sekarang, nanti nggak surprise dong 👀',
+            'Klik terus aja gapapa, tapi tetep baru kebuka 15 Desember 23:59 WIB 🤭',
+            'Sabar bestie, hal yang bagus emang butuh waktu buat ditunggu ⏳💛',
+            'Peti ini dijaga ketat sama kenangan 2026, belum bisa dibobol 😎',
+            'Nggak usah dicongkel ya, nanti kuncinya datang sendiri kok 🗝️',
+            'Katanya nggak sabaran, tapi bentar lagi juga 15 Desember kok 🥺',
+            'Oke satu klik lagi dapet ucapan... semangat menunggu tanggal mainnya! 🔥'
+        ];
+
+        function showChestChatBubble(msg) {
+            const bubble = document.getElementById('chest-chat-bubble');
+            const txt = document.getElementById('chest-chat-text');
+            if (!bubble || !txt) return;
+            txt.textContent = msg;
+            if (chestBubbleTimer) clearTimeout(chestBubbleTimer);
+            if (typeof gsap !== 'undefined') {
+                gsap.killTweensOf(bubble);
+                gsap.fromTo(bubble, { opacity: 0, y: 14, scale: 0.7 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: 'back.out(2)' });
+            } else {
+                bubble.style.opacity = '1';
+            }
+            chestBubbleTimer = setTimeout(() => {
+                if (typeof gsap !== 'undefined') {
+                    gsap.to(bubble, { opacity: 0, y: -6, duration: 0.4, ease: 'power2.in' });
+                } else {
+                    bubble.style.opacity = '0';
+                }
+            }, 3200);
+        }
+
+        function startChestIdleFloat() {
+            const chest = document.getElementById('chest-svg');
+            if (!chest || chestFloatTween || typeof gsap === 'undefined') return;
+            chestFloatTween = gsap.to(chest, { y: -7, duration: 2.1, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+        }
+
         function nudgeLockedChest() {
-            const btn = document.getElementById('locked-chest-btn');
+            const chest = document.getElementById('chest-svg');
             const hint = document.getElementById('locked-chest-hint');
-            if (btn) {
-                btn.classList.remove('chest-shake');
-                void btn.offsetWidth;
-                btn.classList.add('chest-shake');
+            const msg = CHEST_TEASE_MESSAGES[chestNudgeCount % CHEST_TEASE_MESSAGES.length];
+            chestNudgeCount++;
+            showChestChatBubble(msg);
+
+            if (chest && typeof gsap !== 'undefined') {
+                gsap.fromTo(chest, { x: -8, rotation: -4 }, { x: 0, rotation: 0, duration: 0.6, ease: 'elastic.out(1.2, 0.25)' });
             }
             if (hint) {
-                hint.textContent = 'Sabar ya... gemboknya baru terbuka 15 Desember 2026 pukul 23:59 WIB 🔒';
+                hint.textContent = 'Kuncinya belum muncul — baru datang 15 Des 2026 pukul 23:59 WIB 🔒';
                 hint.className = 'text-xs text-rose-300 font-semibold transition-all';
             }
         }
         window.nudgeLockedChest = nudgeLockedChest;
+
+        function startKeyArrivalChoreography() {
+            const keyEl = document.getElementById('countdown-arriving-key');
+            const glowEl = document.getElementById('chest-ambient-glow');
+            if (!keyEl || keyEl.dataset.arriving === '1') return;
+            keyEl.dataset.arriving = '1';
+
+            if (typeof gsap !== 'undefined') {
+                if (glowEl) gsap.to(glowEl, { opacity: 1, scale: 1.45, backgroundColor: 'rgba(251,191,36,0.4)', duration: 2.2, ease: 'power2.out' });
+                gsap.set(keyEl, { opacity: 0, x: 45, y: -65, scale: 0.4 });
+                showChestChatBubble('Eh... kuncinya mulai kelihatan tuh! ✨🗝️');
+
+                const dropSpark = () => {
+                    const box = document.getElementById('chest-particles');
+                    if (!box) return;
+                    const s = document.createElement('div');
+                    s.style.cssText = 'position:absolute;left:50%;top:35%;width:5px;height:5px;border-radius:9999px;background:#FDE68A;box-shadow:0 0 10px #F59E0B;';
+                    box.appendChild(s);
+                    gsap.fromTo(s,
+                        { x: (Math.random() - 0.5) * 70, y: (Math.random() - 0.5) * 40, scale: 1, opacity: 0.9 },
+                        { y: '+=25', scale: 0, opacity: 0, duration: 0.8, ease: 'power2.out', onComplete: () => s.remove() }
+                    );
+                };
+
+                keyArrivalTl = gsap.timeline();
+                keyArrivalTl
+                    // Phase 1: Key flies in from afar & reveals with glow
+                    .to(keyEl, { opacity: 1, x: -135, y: 12, rotation: -180, scaleX: -1.15, scaleY: 1.15, duration: 1.4, ease: 'power2.inOut', onUpdate: () => { if (Math.random() < 0.25) dropSpark(); } })
+                    // Phase 2: Swoop under & orbit upward
+                    .to(keyEl, { x: -75, y: 78, rotation: 90, scaleX: 1.3, scaleY: 1.3, duration: 1.2, ease: 'sine.inOut', onUpdate: () => { if (Math.random() < 0.3) dropSpark(); } })
+                    // Phase 3: Figure-8 loop around the chest
+                    .to(keyEl, { x: -15, y: 18, rotation: 360, scaleX: -1.25, scaleY: 1.25, duration: 1.1, ease: 'power1.inOut', onUpdate: () => { if (Math.random() < 0.3) dropSpark(); } })
+                    .to(keyEl, { x: -115, y: -6, rotation: 540, scaleX: 1.35, scaleY: 1.35, duration: 1.1, ease: 'sine.inOut', onUpdate: () => { if (Math.random() < 0.35) dropSpark(); } })
+                    // Phase 4: Spiral tighten & hover right in front of the keyhole
+                    .to(keyEl, { x: -72, y: 36, rotation: 720, scaleX: 1.25, scaleY: 1.25, duration: 1.2, ease: 'elastic.out(1, 0.5)', onComplete: dropSpark })
+                    // Phase 5: Subtle tense hover pulse waiting for 00
+                    .to(keyEl, { y: 44, scale: 1.3, rotation: 745, duration: 0.8, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+            } else {
+                keyEl.classList.add('key-arriving');
+            }
+        }
+
+        function spawnChestSparkles(containerId = 'chest-particles') {
+            const box = document.getElementById(containerId);
+            if (!box || typeof gsap === 'undefined') return;
+            box.innerHTML = '';
+            const colors = ['#FDE68A', '#F59E0B', '#FB7185', '#FFFFFF', '#34D399'];
+            for (let i = 0; i < 24; i++) {
+                const dot = document.createElement('div');
+                const size = 4 + Math.random() * 6;
+                dot.style.cssText = `position:absolute;left:50%;top:48%;width:${size}px;height:${size}px;border-radius:9999px;background:${colors[i % colors.length]};box-shadow:0 0 10px ${colors[i % colors.length]};`;
+                box.appendChild(dot);
+                const angle = (-Math.PI / 2) + (Math.random() - 0.5) * 1.9;
+                const dist = 55 + Math.random() * 95;
+                gsap.fromTo(dot,
+                    { x: 0, y: 0, scale: 0.2, opacity: 1 },
+                    { x: Math.cos(angle) * dist, y: Math.sin(angle) * dist, scale: 1.1, opacity: 0, duration: 1.1 + Math.random() * 0.6, ease: 'power3.out', onComplete: () => dot.remove() }
+                );
+            }
+        }
+
+        function playChestUnlockSequence() {
+            const keyEl = document.getElementById('countdown-arriving-key');
+            const shackle = document.getElementById('padlock-shackle');
+            const padlock = document.getElementById('chest-padlock-svg');
+            const lid = document.getElementById('chest-lid-svg');
+            const rays = document.getElementById('chest-light-rays');
+            const hintEl = document.getElementById('locked-chest-hint');
+
+            if (keyArrivalTl) { keyArrivalTl.kill(); keyArrivalTl = null; }
+
+            if (typeof gsap !== 'undefined' && keyEl && padlock && lid) {
+                const tl = gsap.timeline();
+                tl.to(keyEl, { x: -72, y: 58, rotation: 765, scaleX: 1.15, scaleY: 1.15, duration: 0.45, ease: 'power3.out' })
+                  .to(keyEl, { rotation: 855, duration: 0.3, ease: 'back.out(2)' })
+                  .to(shackle, { y: -9, rotation: -22, transformOrigin: '74px 62px', stroke: '#34D399', duration: 0.35, ease: 'back.out(2)' })
+                  .to(padlock, { y: 12, opacity: 0, scale: 0.7, duration: 0.35, ease: 'power2.in' }, '+=0.05')
+                  .to(keyEl, { opacity: 0, scale: 0.5, duration: 0.25 }, '<')
+                  .to(lid, { y: -16, rotation: -14, duration: 0.65, ease: 'elastic.out(1, 0.45)', onStart: () => {
+                      spawnChestSparkles();
+                      if (hintEl) {
+                          hintEl.textContent = 'Gembok terbuka! Membuka peti kenangan... ✨';
+                          hintEl.className = 'text-xs text-emerald-300 font-bold transition-all';
+                      }
+                  }}, '-=0.1')
+                  .to(rays, { opacity: 1, duration: 0.5, ease: 'power2.out' }, '<');
+            }
+        }
 
         function openKenanganFromLogin() {
             document.body.style.backgroundColor = '#060913';
@@ -4406,9 +4752,17 @@
 
         function openKenanganGift() {
             const lid = document.getElementById('gift-lid');
+            const rays = document.getElementById('gift-light-rays');
             const promptWrap = document.getElementById('gift-prompt-wrap');
             const splash = document.getElementById('gift-congrats-splash');
-            if (lid) lid.classList.add('gift-lid-opening');
+
+            if (typeof gsap !== 'undefined' && lid) {
+                gsap.to(lid, { y: -28, rotation: -18, duration: 0.7, ease: 'elastic.out(1, 0.45)' });
+                if (rays) gsap.to(rays, { opacity: 1, scale: 1.2, duration: 0.6, ease: 'power2.out' });
+                spawnChestSparkles('gift-particles');
+            } else if (lid) {
+                lid.classList.add('gift-lid-opening');
+            }
 
             playKenanganAudio();
 
@@ -4416,27 +4770,26 @@
                 if (promptWrap) promptWrap.classList.add('hidden');
                 if (splash) splash.classList.remove('hidden');
                 safeCreateIcons();
-            }, 650);
+            }, 800);
 
             setTimeout(() => {
                 kenanganGiftOpened = true;
                 setKenanganStage('memories');
-            }, 3100);
+            }, 3200);
         }
         window.openKenanganGift = openKenanganGift;
 
         function updateAudioUI(isPlaying) {
             const btn = document.getElementById('kenangan-play-btn');
-            const dot = document.getElementById('kenangan-audio-status');
+            const eq = document.getElementById('cinema-eq-bars');
             if (btn) {
                 btn.innerHTML = isPlaying
                     ? '<i data-lucide="pause" class="w-5 h-5"></i>'
                     : '<i data-lucide="play" class="w-5 h-5"></i>';
             }
-            if (dot) {
-                dot.className = isPlaying
-                    ? 'inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse'
-                    : 'inline-block w-1.5 h-1.5 rounded-full bg-slate-500';
+            if (eq) {
+                if (isPlaying) eq.classList.remove('eq-paused');
+                else eq.classList.add('eq-paused');
             }
             safeCreateIcons();
         }
@@ -4705,23 +5058,46 @@
                 inImg.classList.remove('ken-burns-active');
                 inImg.src = item.src;
 
-                // Position incoming layer off-screen without transition
-                inLayer.style.transition = 'none';
-                inLayer.style.transform = `translateX(${direction >= 0 ? '106%' : '-106%'}) scale(0.93)`;
-                inLayer.style.opacity = '0';
-                inLayer.style.filter = 'blur(4px)';
-                void inLayer.offsetWidth;
-
-                // Animate both layers smoothly
-                inLayer.style.transition = '';
-                outLayer.style.transition = '';
-                inLayer.style.transform = 'translateX(0) scale(1)';
-                inLayer.style.opacity = '1';
-                inLayer.style.filter = 'blur(0px)';
-
-                outLayer.style.transform = `translateX(${direction >= 0 ? '-106%' : '106%'}) scale(0.91)`;
-                outLayer.style.opacity = '0';
-                outLayer.style.filter = 'blur(4px)';
+                if (typeof gsap !== 'undefined') {
+                    gsap.killTweensOf([inLayer, outLayer]);
+                    gsap.set(inLayer, {
+                        xPercent: direction >= 0 ? 105 : -105,
+                        scale: 0.9,
+                        rotateY: direction >= 0 ? 12 : -12,
+                        opacity: 0
+                    });
+                    gsap.to(inLayer, {
+                        xPercent: 0,
+                        scale: 1,
+                        rotateY: 0,
+                        opacity: 1,
+                        duration: 0.9,
+                        ease: 'power3.out'
+                    });
+                    gsap.to(outLayer, {
+                        xPercent: direction >= 0 ? -105 : 105,
+                        scale: 0.88,
+                        rotateY: direction >= 0 ? -12 : 12,
+                        opacity: 0,
+                        duration: 0.85,
+                        ease: 'power2.inOut'
+                    });
+                    const sheen = document.getElementById('cinema-sheen');
+                    if (sheen) {
+                        gsap.fromTo(sheen, { xPercent: -120, opacity: 0.7 }, { xPercent: 340, opacity: 0, duration: 1.05, ease: 'power2.out' });
+                    }
+                } else {
+                    inLayer.style.transition = 'none';
+                    inLayer.style.transform = `translateX(${direction >= 0 ? '106%' : '-106%'}) scale(0.93)`;
+                    inLayer.style.opacity = '0';
+                    void inLayer.offsetWidth;
+                    inLayer.style.transition = '';
+                    outLayer.style.transition = '';
+                    inLayer.style.transform = 'translateX(0) scale(1)';
+                    inLayer.style.opacity = '1';
+                    outLayer.style.transform = `translateX(${direction >= 0 ? '-106%' : '106%'}) scale(0.91)`;
+                    outLayer.style.opacity = '0';
+                }
 
                 if (outImg) outImg.classList.remove('ken-burns-active');
                 void inImg.offsetWidth;
