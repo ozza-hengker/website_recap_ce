@@ -15,7 +15,7 @@
 
     <!-- SCRIPT PENGHANCUR CACHE ABSOLUT -->
     <script>
-        const currentVersion = 'v=ux_v11';
+        const currentVersion = 'v=ux_v13';
         if (!window.location.search.includes(currentVersion)) {
             window.location.replace(window.location.pathname + '?' + currentVersion);
         }
@@ -622,8 +622,87 @@
             animation-play-state: paused;
             transform: scaleY(0.25);
         }
+        @keyframes hugHeartFloat {
+            0% { transform: translate(-50%, 0) scale(0.6) rotate(0deg); opacity: 1; }
+            50% { opacity: 0.95; }
+            100% { transform: translate(calc(-50% + var(--drift, 0px)), -130px) scale(1.35) rotate(var(--rot, 12deg)); opacity: 0; }
+        }
+        .hug-heart-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 10005;
+            animation: hugHeartFloat 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.25; transform: scale(0.85); }
+            50% { opacity: 0.95; transform: scale(1.2); }
+        }
+        @keyframes slowOrbitRing {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes ghostCardDrift {
+            0%, 100% { transform: translateY(0px) rotate(var(--grot, -8deg)); }
+            50% { transform: translateY(-9px) rotate(calc(var(--grot, -8deg) + 2deg)); }
+        }
+        .star-twinkle { animation: starTwinkle 3.2s ease-in-out infinite; }
+        .orbit-ring-slow { animation: slowOrbitRing 28s linear infinite; }
+        .orbit-ring-rev { animation: slowOrbitRing 42s linear infinite reverse; }
+        .ghost-polaroid { animation: ghostCardDrift 6.5s ease-in-out infinite; }
+        .writing-vertical {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+        }
+        /* Cinema Film Grading & Vintage Vignette */
+        .cinema-film-grade {
+            filter: contrast(1.05) saturate(1.1) sepia(0.08);
+        }
+        .cinema-vignette {
+            background: radial-gradient(ellipse at center, transparent 52%, rgba(4, 7, 16, 0.58) 100%);
+        }
+        /* Aesthetic Polaroid Gallery Cards (GPU-friendly with content-visibility) */
+        .polaroid-card {
+            transform: rotate(var(--tilt, 0deg));
+            content-visibility: auto;
+            contain-intrinsic-size: 220px 300px;
+            contain: layout style paint;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+        }
+        .polaroid-card:hover {
+            transform: rotate(0deg) translateY(-6px) scale(1.03);
+            box-shadow: 0 18px 32px -10px rgba(251, 191, 36, 0.25);
+            border-color: rgba(253, 230, 138, 0.45);
+            z-index: 10;
+        }
+        .washi-tape {
+            position: absolute;
+            top: -7px;
+            left: 50%;
+            transform: translateX(-50%) rotate(var(--tape-rot, -2deg));
+            width: 44px;
+            height: 14px;
+            border-radius: 2px;
+            pointer-events: none;
+            z-index: 15;
+        }
+        @keyframes gpuRollCredits {
+            0% { transform: translate3d(0, var(--roll-start, 85vh), 0); }
+            100% { transform: translate3d(0, var(--roll-end, -110%), 0); }
+        }
+        .film-roll-gpu {
+            will-change: transform;
+            transform: translate3d(0, 85vh, 0);
+            backface-visibility: hidden;
+            contain: layout style paint;
+        }
+        .film-roll-running {
+            animation: gpuRollCredits var(--roll-dur, 34s) linear forwards;
+        }
+        .film-roll-paused {
+            animation-play-state: paused !important;
+        }
     </style>
-    <script src="assets/kenangan/manifest.js"></script>
+    <script src="assets/kenangan/manifest.js?v=ux_v13"></script>
 </head>
 
 <body
@@ -1836,61 +1915,161 @@
             </div>
 
             <!-- VIEW: KENANGAN & DEMISIONER CE 2026 -->
-            <div id="view-kenangan" class="view-section hidden">
-                <audio id="kenangan-audio" src="assets/kenangan/lagu.mp3" preload="none"></audio>
+            <div id="view-kenangan" class="view-section hidden relative">
+                <div id="kenangan-embers-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-[2] hidden"></div>
+
+                <!-- Wide-Screen Left & Right Ambient Margin Decorations -->
+                <div id="kenangan-side-decor" class="hidden pointer-events-none fixed inset-0 z-[1] overflow-hidden">
+                    <!-- Soft Ambient Side Bokeh Orbs (Pure radial-gradient, zero blur filter overhead) -->
+                    <div class="hidden xl:block absolute top-1/4 -left-24 w-80 h-80 rounded-full" style="background:radial-gradient(circle, rgba(244,63,94,0.14) 0%, transparent 70%);"></div>
+                    <div class="hidden xl:block absolute bottom-1/4 -left-20 w-72 h-72 rounded-full" style="background:radial-gradient(circle, rgba(251,191,36,0.12) 0%, transparent 70%);"></div>
+                    <div class="hidden xl:block absolute top-1/3 -right-24 w-80 h-80 rounded-full" style="background:radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%);"></div>
+                    <div class="hidden xl:block absolute bottom-1/4 -right-20 w-72 h-72 rounded-full" style="background:radial-gradient(circle, rgba(251,191,36,0.12) 0%, transparent 70%);"></div>
+
+                    <!-- Left Editorial Film Rail (Visible on xl+ / 1280px+ laptops) -->
+                    <div class="hidden xl:flex fixed left-3 2xl:left-5 inset-y-8 flex-col items-center justify-between text-amber-200/45 select-none">
+                        <div class="flex flex-col items-center gap-3">
+                            <span class="star-twinkle text-amber-300/80 text-xs">✦</span>
+                            <div class="w-px h-20 bg-gradient-to-b from-amber-300/45 to-transparent"></div>
+                        </div>
+                        <div class="writing-vertical rotate-180 text-[10px] tracking-[0.42em] uppercase font-semibold text-amber-100/40">
+                            Creative Enterprise · MMXXVI · Memories
+                        </div>
+                        <div class="flex flex-col items-center gap-2.5">
+                            <div class="w-px h-20 bg-gradient-to-t from-rose-300/45 to-transparent"></div>
+                            <span class="star-twinkle text-rose-300/80 text-xs" style="animation-delay:1.2s">✧</span>
+                        </div>
+                    </div>
+
+                    <!-- Right Editorial Film Rail (Visible on xl+ / 1280px+ laptops) -->
+                    <div class="hidden xl:flex fixed right-3 2xl:right-5 inset-y-8 flex-col items-center justify-between text-amber-200/45 select-none">
+                        <div class="flex flex-col items-center gap-3">
+                            <span class="star-twinkle text-rose-300/80 text-xs" style="animation-delay:0.8s">✧</span>
+                            <div class="w-px h-20 bg-gradient-to-b from-rose-300/45 to-transparent"></div>
+                        </div>
+                        <div class="writing-vertical text-[10px] tracking-[0.42em] uppercase font-semibold text-amber-100/40">
+                            15 · XII · 2026 · Purna Tugas
+                        </div>
+                        <div class="flex flex-col items-center gap-2.5">
+                            <div class="w-px h-20 bg-gradient-to-t from-amber-300/45 to-transparent"></div>
+                            <span class="star-twinkle text-amber-300/80 text-xs" style="animation-delay:1.8s">✦</span>
+                        </div>
+                    </div>
+                </div>
+
+                <audio id="kenangan-audio" src="assets/kenangan/lagu.mp3?v=full400" preload="none"></audio>
 
                 <!-- STAGE 1: COUNTDOWN -->
                 <div id="kenangan-countdown-stage"
-                    class="kenangan-bg rounded-3xl p-6 md:p-12 text-white shadow-2xl border border-indigo-500/20 relative overflow-hidden min-h-[70vh] flex flex-col items-center justify-center text-center">
-                    <div class="absolute inset-0 pointer-events-none opacity-40"
-                        style="background: radial-gradient(circle at 20% 20%, rgba(244,63,94,0.18), transparent 45%), radial-gradient(circle at 80% 80%, rgba(251,191,36,0.14), transparent 45%);">
+                    class="kenangan-bg rounded-3xl p-6 md:p-12 text-white shadow-2xl border border-amber-300/20 relative overflow-hidden min-h-[76vh] flex flex-col items-center justify-center text-center">
+                    <!-- Rich Aurora Nebula + Subtle Grid Glow -->
+                    <div class="absolute inset-0 pointer-events-none opacity-65"
+                        style="background: radial-gradient(circle at 18% 18%, rgba(244,63,94,0.2), transparent 42%), radial-gradient(circle at 82% 80%, rgba(251,191,36,0.16), transparent 42%), radial-gradient(circle at 50% 48%, rgba(99,102,241,0.14), transparent 55%);">
                     </div>
 
-                    <div class="relative z-10 max-w-2xl mx-auto space-y-6">
+                    <!-- Inner Ornate Frame & Gold Corner Filigrees -->
+                    <div class="pointer-events-none absolute inset-3 sm:inset-4 rounded-2xl border border-amber-200/10"></div>
+                    <div class="pointer-events-none absolute top-5 left-5 w-7 h-7 border-t-2 border-l-2 border-amber-300/45 rounded-tl-lg"></div>
+                    <div class="pointer-events-none absolute top-5 right-5 w-7 h-7 border-t-2 border-r-2 border-amber-300/45 rounded-tr-lg"></div>
+                    <div class="pointer-events-none absolute bottom-5 left-5 w-7 h-7 border-b-2 border-l-2 border-amber-300/45 rounded-bl-lg"></div>
+                    <div class="pointer-events-none absolute bottom-5 right-5 w-7 h-7 border-b-2 border-r-2 border-amber-300/45 rounded-br-lg"></div>
+
+                    <!-- Decorative Twinkling Stars Inside Vault -->
+                    <span class="pointer-events-none star-twinkle absolute top-14 left-12 text-amber-200/70 text-sm">✦</span>
+                    <span class="pointer-events-none star-twinkle absolute top-20 right-16 text-rose-200/60 text-xs" style="animation-delay:0.9s">✧</span>
+                    <span class="pointer-events-none star-twinkle absolute bottom-20 left-16 text-rose-200/55 text-xs" style="animation-delay:1.5s">✧</span>
+                    <span class="pointer-events-none star-twinkle absolute bottom-14 right-14 text-amber-200/70 text-sm" style="animation-delay:2.1s">✦</span>
+
+                    <!-- Floating Locked Memory Polaroid Silhouettes (Left & Right Sides) -->
+                    <div class="hidden lg:block pointer-events-none absolute left-8 top-1/4 ghost-polaroid opacity-45" style="--grot:-11deg;">
+                        <div class="w-28 rounded-xl bg-white/[0.05] border border-amber-200/20 p-2 pb-4 shadow-2xl backdrop-blur-sm">
+                            <div class="h-24 rounded-lg bg-gradient-to-br from-rose-500/20 via-slate-900/80 to-amber-500/20 flex flex-col items-center justify-center gap-1 border border-white/10">
+                                <i data-lucide="lock" class="w-4 h-4 text-amber-300/75"></i>
+                                <span class="text-[9px] font-mono text-amber-200/70">874 FOTO</span>
+                            </div>
+                            <div class="pt-2 font-serif-lyric italic text-[10px] text-slate-300/75">Momen 2026</div>
+                        </div>
+                    </div>
+                    <div class="hidden lg:block pointer-events-none absolute left-12 bottom-16 ghost-polaroid opacity-40" style="--grot:7deg;animation-delay:1.6s;">
+                        <div class="w-24 rounded-xl bg-white/[0.04] border border-white/15 p-1.5 pb-3 shadow-xl backdrop-blur-sm">
+                            <div class="h-20 rounded-lg bg-gradient-to-br from-indigo-500/20 to-slate-900/90 flex flex-col items-center justify-center gap-1 border border-white/10">
+                                <i data-lucide="music" class="w-4 h-4 text-rose-300/75"></i>
+                                <span class="text-[8px] font-mono text-rose-200/70">SOUNDTRACK</span>
+                            </div>
+                            <div class="pt-1.5 font-serif-lyric italic text-[9px] text-slate-300/70">Tersembunyi</div>
+                        </div>
+                    </div>
+                    <div class="hidden lg:block pointer-events-none absolute right-8 top-1/4 ghost-polaroid opacity-45" style="--grot:10deg;animation-delay:0.8s;">
+                        <div class="w-28 rounded-xl bg-white/[0.05] border border-amber-200/20 p-2 pb-4 shadow-2xl backdrop-blur-sm">
+                            <div class="h-24 rounded-lg bg-gradient-to-br from-amber-500/20 via-slate-900/80 to-rose-500/20 flex flex-col items-center justify-center gap-1 border border-white/10">
+                                <i data-lucide="mail" class="w-4 h-4 text-amber-300/75"></i>
+                                <span class="text-[9px] font-mono text-amber-200/70">1 SURAT</span>
+                            </div>
+                            <div class="pt-2 font-serif-lyric italic text-[10px] text-slate-300/75">CE Family '26</div>
+                        </div>
+                    </div>
+                    <div class="hidden lg:block pointer-events-none absolute right-12 bottom-16 ghost-polaroid opacity-40" style="--grot:-8deg;animation-delay:2.2s;">
+                        <div class="w-24 rounded-xl bg-white/[0.04] border border-white/15 p-1.5 pb-3 shadow-xl backdrop-blur-sm">
+                            <div class="h-20 rounded-lg bg-gradient-to-br from-emerald-500/15 to-slate-900/90 flex flex-col items-center justify-center gap-1 border border-white/10">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-amber-200/75"></i>
+                                <span class="text-[8px] font-mono text-amber-200/70">19 ACARA</span>
+                            </div>
+                            <div class="pt-1.5 font-serif-lyric italic text-[9px] text-slate-300/70">15 · 12 · 26</div>
+                        </div>
+                    </div>
+
+                    <div class="relative z-10 max-w-2xl mx-auto space-y-5">
                         <div
-                            class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold tracking-widest uppercase text-amber-200">
+                            class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-amber-300/25 text-xs font-semibold tracking-widest uppercase text-amber-200 shadow-lg">
                             <i data-lucide="hourglass" class="w-3.5 h-3.5 text-amber-300"></i>
                             Menuju Demisioner · 15 Desember 2026 · 23:59 WIB
                         </div>
 
                         <h2
-                            class="text-3xl md:text-5xl font-black tracking-tight leading-tight bg-gradient-to-r from-white via-rose-100 to-amber-100 bg-clip-text text-transparent">
+                            class="text-3xl md:text-5xl font-black tracking-tight leading-tight bg-gradient-to-r from-amber-100 via-white to-rose-200 bg-clip-text text-transparent drop-shadow-lg">
                             Sebentar Lagi Kita Selesai di Sini.
                         </h2>
 
                         <p class="text-slate-300 text-sm md:text-base leading-relaxed max-w-xl mx-auto">
-                            Setiap pertemuan selalu punya batas waktu. Sebelum halaman ini benar-benar terbuka, masih
+                            Setiap pertemuan selalu punya batas waktu. Sebelum peti ini benar-benar terbuka, masih
                             ada waktu untuk mengingat lagi semua tawa, capek, dan cerita yang sempat kita lewati bareng
                             di Creative Enterprise 2026.
                         </p>
 
-                        <!-- Ornate Custom SVG Treasure Chest + Pop-up Chat + Hidden Arriving Key -->
-                        <div class="pt-2 flex flex-col items-center space-y-3 relative">
+                        <!-- Ornate Custom SVG Treasure Chest + Celestial Orbit Ring + Pop-up Chat -->
+                        <div class="pt-1 flex flex-col items-center space-y-3 relative">
                             <!-- Playful Pop-up Chat Bubble -->
-                            <div id="chest-chat-bubble" class="opacity-0 pointer-events-none px-4 py-2 rounded-2xl rounded-bl-sm bg-slate-900/95 border border-amber-300/40 text-amber-100 text-xs font-semibold shadow-[0_10px_30px_rgba(0,0,0,0.6)] max-w-xs relative z-40 mb-1">
+                            <div id="chest-chat-bubble" class="opacity-0 pointer-events-none px-4 py-2 rounded-2xl rounded-bl-sm bg-slate-900/95 border border-amber-300/45 text-amber-100 text-xs font-semibold shadow-[0_10px_30px_rgba(0,0,0,0.65)] max-w-xs relative z-40 mb-1">
                                 <span id="chest-chat-text">Eits, tunggu tanggal mainnya dulu ya 😏🔒</span>
                             </div>
 
                             <button type="button" onclick="nudgeLockedChest()" id="locked-chest-btn" class="group relative focus:outline-none">
-                                <div class="relative w-52 h-44 mx-auto flex items-center justify-center">
+                                <div class="relative w-56 h-48 mx-auto flex items-center justify-center">
+                                    <!-- Rotating Celestial Gold Halo Rings Behind Chest -->
+                                    <div class="pointer-events-none absolute w-48 h-48 rounded-full border border-dashed border-amber-300/25 orbit-ring-slow"></div>
+                                    <div class="pointer-events-none absolute w-40 h-40 rounded-full border border-dotted border-rose-300/20 orbit-ring-rev"></div>
                                     <!-- Ambient Glow Behind Chest -->
-                                    <div id="chest-ambient-glow" class="absolute inset-4 rounded-full bg-amber-500/15 blur-2xl transition-all duration-700"></div>
+                                    <div id="chest-ambient-glow" class="absolute inset-4 rounded-full bg-amber-500/20 blur-2xl transition-all duration-700"></div>
                                     <!-- Particle Burst Layer -->
                                     <div id="chest-particles" class="absolute inset-0 pointer-events-none overflow-visible z-30"></div>
 
-                                    <!-- Ornate Golden Key SVG (Hidden until <= 10s!) -->
-                                    <div id="countdown-arriving-key" class="absolute -top-2 right-1 z-30 pointer-events-none opacity-0" style="transform: translate(40px, -60px) scale(0.4); filter: drop-shadow(0 0 14px rgba(251,191,36,0.75));">
-                                        <svg width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <!-- Ornate Horizontal Golden Key SVG (Pointing cleanly LEFT into keyhole) -->
+                                    <div id="countdown-arriving-key" class="absolute z-30 pointer-events-none opacity-0" style="left: 112px; top: 98px; margin-left: -32px; margin-top: -20px; transform: translate(95px, -85px) scale(0.35); filter: drop-shadow(0 0 14px rgba(251,191,36,0.85));">
+                                        <svg width="64" height="40" viewBox="0 0 64 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <defs>
-                                                <linearGradient id="keyGold" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-                                                    <stop offset="0%" stop-color="#FEF08A"/>
+                                                <linearGradient id="keyGold" x1="4" y1="6" x2="60" y2="34" gradientUnits="userSpaceOnUse">
+                                                    <stop offset="0%" stop-color="#FEF9C3"/>
                                                     <stop offset="50%" stop-color="#F59E0B"/>
                                                     <stop offset="100%" stop-color="#B45309"/>
                                                 </linearGradient>
                                             </defs>
-                                            <circle cx="20" cy="20" r="11" stroke="url(#keyGold)" stroke-width="4.5" fill="rgba(251,191,36,0.15)"/>
-                                            <circle cx="20" cy="20" r="4" fill="#FEF08A"/>
-                                            <path d="M28 28L52 52M44 44L50 38M49 49L55 43" stroke="url(#keyGold)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <!-- Ornate Key Bow (Right) -->
+                                            <circle cx="48" cy="20" r="11" stroke="url(#keyGold)" stroke-width="4" fill="rgba(251,191,36,0.18)"/>
+                                            <circle cx="48" cy="20" r="4" fill="#FEF08A"/>
+                                            <!-- Horizontal Shaft pointing LEFT -->
+                                            <path d="M37 20H8" stroke="url(#keyGold)" stroke-width="4.5" stroke-linecap="round"/>
+                                            <!-- Key Teeth (Bottom-Left) -->
+                                            <path d="M12 20V29M19 20V27" stroke="url(#keyGold)" stroke-width="4" stroke-linecap="round"/>
                                         </svg>
                                     </div>
 
@@ -1951,41 +2130,48 @@
                             <p id="locked-chest-hint" class="text-xs text-amber-200/85 font-medium transition-all">
                                 Peti kenangan masih terkunci — klik untuk cek
                             </p>
-                            <div id="key-journey-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[11px] text-slate-300 font-medium max-w-md mx-auto">
+                            <div id="key-journey-badge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.06] border border-amber-300/20 text-[11px] text-slate-200 font-medium max-w-md mx-auto shadow-md">
                                 <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse flex-shrink-0"></span>
                                 <span id="key-journey-text">Kuncinya lagi dalam perjalanan menuju peti ini...</span>
                             </div>
+
+                            <!-- Visual Key Journey Milestones -->
+                            <div class="flex items-center justify-center gap-1.5 sm:gap-2.5 pt-1 text-[9px] font-bold uppercase tracking-wider text-slate-400">
+                                <span id="ms-prep" class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/35">Ditempa</span>
+                                <span class="w-3 h-px bg-white/15"></span>
+                                <span id="ms-h10" class="px-2 py-0.5 rounded-full bg-white/5 border border-white/10">H-10</span>
+                                <span class="w-3 h-px bg-white/15"></span>
+                                <span id="ms-h7" class="px-2 py-0.5 rounded-full bg-white/5 border border-white/10">H-7</span>
+                                <span class="w-3 h-px bg-white/15"></span>
+                                <span id="ms-h3" class="px-2 py-0.5 rounded-full bg-white/5 border border-white/10">H-3</span>
+                                <span class="w-3 h-px bg-white/15"></span>
+                                <span id="ms-h1" class="px-2 py-0.5 rounded-full bg-white/5 border border-white/10">H-1</span>
+                                <span class="w-3 h-px bg-white/15"></span>
+                                <span id="ms-dday" class="px-2 py-0.5 rounded-full bg-white/5 border border-white/10">15 Des</span>
+                            </div>
                         </div>
 
-                        <!-- Countdown Boxes -->
+                        <!-- Upgraded Glassmorphic Countdown Boxes -->
                         <div class="grid grid-cols-4 gap-3 md:gap-5 pt-2 max-w-lg mx-auto">
-                            <div class="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-3 md:p-5">
-                                <div id="cd-days" class="text-2xl md:text-5xl font-black tabular-nums text-white">00
-                                </div>
-                                <div
-                                    class="text-[10px] md:text-xs uppercase tracking-widest text-slate-400 mt-1 font-bold">
-                                    Hari</div>
+                            <div class="relative overflow-hidden bg-gradient-to-b from-white/[0.09] to-white/[0.03] backdrop-blur-md border border-white/15 rounded-2xl p-3.5 md:p-5 shadow-[0_12px_30px_-8px_rgba(0,0,0,0.65)]">
+                                <div class="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-amber-200/50 to-transparent"></div>
+                                <div id="cd-days" class="text-2xl md:text-5xl font-black tabular-nums text-white drop-shadow">00</div>
+                                <div class="text-[10px] md:text-xs uppercase tracking-widest text-slate-400 mt-1.5 font-bold">Hari</div>
                             </div>
-                            <div class="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-3 md:p-5">
-                                <div id="cd-hours" class="text-2xl md:text-5xl font-black tabular-nums text-white">00
-                                </div>
-                                <div
-                                    class="text-[10px] md:text-xs uppercase tracking-widest text-slate-400 mt-1 font-bold">
-                                    Jam</div>
+                            <div class="relative overflow-hidden bg-gradient-to-b from-white/[0.09] to-white/[0.03] backdrop-blur-md border border-white/15 rounded-2xl p-3.5 md:p-5 shadow-[0_12px_30px_-8px_rgba(0,0,0,0.65)]">
+                                <div class="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-amber-200/50 to-transparent"></div>
+                                <div id="cd-hours" class="text-2xl md:text-5xl font-black tabular-nums text-white drop-shadow">00</div>
+                                <div class="text-[10px] md:text-xs uppercase tracking-widest text-slate-400 mt-1.5 font-bold">Jam</div>
                             </div>
-                            <div class="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-3 md:p-5">
-                                <div id="cd-minutes" class="text-2xl md:text-5xl font-black tabular-nums text-white">00
-                                </div>
-                                <div
-                                    class="text-[10px] md:text-xs uppercase tracking-widest text-slate-400 mt-1 font-bold">
-                                    Menit</div>
+                            <div class="relative overflow-hidden bg-gradient-to-b from-white/[0.09] to-white/[0.03] backdrop-blur-md border border-white/15 rounded-2xl p-3.5 md:p-5 shadow-[0_12px_30px_-8px_rgba(0,0,0,0.65)]">
+                                <div class="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-amber-200/50 to-transparent"></div>
+                                <div id="cd-minutes" class="text-2xl md:text-5xl font-black tabular-nums text-white drop-shadow">00</div>
+                                <div class="text-[10px] md:text-xs uppercase tracking-widest text-slate-400 mt-1.5 font-bold">Menit</div>
                             </div>
-                            <div class="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-3 md:p-5">
-                                <div id="cd-seconds"
-                                    class="text-2xl md:text-5xl font-black tabular-nums text-amber-300">00</div>
-                                <div
-                                    class="text-[10px] md:text-xs uppercase tracking-widest text-slate-400 mt-1 font-bold">
-                                    Detik</div>
+                            <div class="relative overflow-hidden bg-gradient-to-b from-amber-500/15 to-rose-500/10 backdrop-blur-md border border-amber-300/35 rounded-2xl p-3.5 md:p-5 shadow-[0_12px_35px_-8px_rgba(251,191,36,0.28)]">
+                                <div class="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-amber-300/80 to-transparent"></div>
+                                <div id="cd-seconds" class="text-2xl md:text-5xl font-black tabular-nums text-amber-300 drop-shadow">00</div>
+                                <div class="text-[10px] md:text-xs uppercase tracking-widest text-amber-200/80 mt-1.5 font-bold">Detik</div>
                             </div>
                         </div>
 
@@ -2001,69 +2187,119 @@
 
                 <!-- STAGE 2: GIFT BOX REVEAL -->
                 <div id="kenangan-gift-stage"
-                    class="hidden kenangan-bg rounded-3xl p-6 md:p-12 text-white shadow-2xl border border-amber-500/20 relative overflow-hidden min-h-[70vh] flex flex-col items-center justify-center text-center">
+                    class="hidden kenangan-bg rounded-3xl p-6 md:p-12 text-white shadow-2xl border border-amber-300/25 relative overflow-hidden min-h-[76vh] flex flex-col items-center justify-center text-center">
                     <div class="absolute inset-0 pointer-events-none"
-                        style="background: radial-gradient(circle at center, rgba(251,191,36,0.14) 0%, rgba(244,63,94,0.08) 35%, transparent 70%);">
+                        style="background: radial-gradient(circle at center, rgba(251,191,36,0.22) 0%, rgba(244,63,94,0.12) 38%, transparent 72%);">
                     </div>
 
-                    <div id="gift-prompt-wrap" class="relative z-10 max-w-lg mx-auto space-y-8">
-                        <div class="space-y-2">
-                            <p class="text-xs uppercase tracking-[0.25em] text-amber-300 font-bold">15 Desember 2026 ·
-                                Waktunya Tiba</p>
-                            <h2 class="text-2xl md:text-4xl font-black text-white">Kunci Sudah Terbuka!</h2>
-                            <p class="text-sm text-slate-300">Klik peti harta karun di bawah untuk membuka semua kenangan kita.
-                            </p>
+                    <!-- Matching Ornate Inner Gold Frame & Corner Filigrees -->
+                    <div class="pointer-events-none absolute inset-3 sm:inset-4 rounded-2xl border border-amber-200/12"></div>
+                    <div class="pointer-events-none absolute top-5 left-5 w-7 h-7 border-t-2 border-l-2 border-amber-300/50 rounded-tl-lg"></div>
+                    <div class="pointer-events-none absolute top-5 right-5 w-7 h-7 border-t-2 border-r-2 border-amber-300/50 rounded-tr-lg"></div>
+                    <div class="pointer-events-none absolute bottom-5 left-5 w-7 h-7 border-b-2 border-l-2 border-amber-300/50 rounded-bl-lg"></div>
+                    <div class="pointer-events-none absolute bottom-5 right-5 w-7 h-7 border-b-2 border-r-2 border-amber-300/50 rounded-br-lg"></div>
+
+                    <!-- Twinkling Corner Stars -->
+                    <span class="pointer-events-none star-twinkle absolute top-14 left-12 text-amber-200/80 text-sm">✦</span>
+                    <span class="pointer-events-none star-twinkle absolute top-20 right-16 text-rose-200/70 text-xs" style="animation-delay:0.8s">✧</span>
+                    <span class="pointer-events-none star-twinkle absolute bottom-20 left-16 text-rose-200/65 text-xs" style="animation-delay:1.4s">✧</span>
+                    <span class="pointer-events-none star-twinkle absolute bottom-14 right-14 text-amber-200/80 text-sm" style="animation-delay:2.0s">✦</span>
+
+                    <!-- Golden Flash Overlay when Chest Bursts Open -->
+                    <div id="gift-burst-flash" class="pointer-events-none absolute inset-0 opacity-0 z-20" style="background: radial-gradient(circle at center, rgba(254,240,138,0.65) 0%, rgba(245,158,11,0.22) 45%, transparent 75%);"></div>
+
+                    <div id="gift-prompt-wrap" class="relative z-10 max-w-lg mx-auto space-y-6">
+                        <div class="space-y-2.5">
+                            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/15 border border-amber-300/35 text-[11px] uppercase tracking-[0.25em] text-amber-200 font-bold shadow-md">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                                15 Desember 2026 · Waktunya Tiba
+                            </div>
+                            <h2 class="text-3xl md:text-5xl font-black bg-gradient-to-r from-amber-100 via-white to-rose-200 bg-clip-text text-transparent drop-shadow-lg">Kunci Sudah Terbuka!</h2>
+                            <p class="text-sm md:text-base text-slate-300">Sentuh peti harta karun bercahaya di bawah untuk membuka semua kenangan kita.</p>
                         </div>
 
                         <button id="gift-box-btn" onclick="openKenanganGift()"
-                            class="gift-box-btn group relative mx-auto block focus:outline-none">
-                            <div class="gift-float relative w-52 h-44 mx-auto flex items-center justify-center">
-                                <div class="absolute inset-3 rounded-full bg-amber-400/25 blur-2xl animate-pulse"></div>
+                            class="gift-box-btn group relative mx-auto block focus:outline-none py-3">
+                            <div class="gift-float relative w-64 h-56 mx-auto flex items-center justify-center">
+                                <!-- Rotating Celestial Halo Rings -->
+                                <div class="pointer-events-none absolute w-56 h-56 rounded-full border border-dashed border-amber-300/35 orbit-ring-slow"></div>
+                                <div class="pointer-events-none absolute w-44 h-44 rounded-full border border-dotted border-rose-300/30 orbit-ring-rev"></div>
+                                <div class="absolute inset-4 rounded-full bg-amber-400/30 blur-3xl animate-pulse"></div>
                                 <div id="gift-particles" class="absolute inset-0 pointer-events-none overflow-visible z-30"></div>
-                                <svg width="186" height="156" viewBox="0 0 168 140" fill="none" xmlns="http://www.w3.org/2000/svg" class="relative z-10 overflow-visible drop-shadow-[0_15px_35px_rgba(251,191,36,0.35)]">
+
+                                <svg width="204" height="172" viewBox="0 0 168 140" fill="none" xmlns="http://www.w3.org/2000/svg" class="relative z-10 overflow-visible drop-shadow-[0_20px_45px_rgba(251,191,36,0.45)] group-hover:scale-105 transition-transform duration-300">
                                     <defs>
                                         <linearGradient id="woodDark2" x1="0" y1="40" x2="0" y2="130" gradientUnits="userSpaceOnUse">
-                                            <stop offset="0%" stop-color="#78350F"/>
+                                            <stop offset="0%" stop-color="#92400E"/>
+                                            <stop offset="55%" stop-color="#5C2409"/>
                                             <stop offset="100%" stop-color="#271206"/>
                                         </linearGradient>
                                         <linearGradient id="woodLid2" x1="0" y1="15" x2="0" y2="65" gradientUnits="userSpaceOnUse">
-                                            <stop offset="0%" stop-color="#B45309"/>
+                                            <stop offset="0%" stop-color="#D97706"/>
+                                            <stop offset="55%" stop-color="#92400E"/>
                                             <stop offset="100%" stop-color="#451A03"/>
                                         </linearGradient>
                                         <linearGradient id="goldTrim2" x1="0" y1="0" x2="168" y2="140" gradientUnits="userSpaceOnUse">
-                                            <stop offset="0%" stop-color="#FDE68A"/>
-                                            <stop offset="50%" stop-color="#F59E0B"/>
+                                            <stop offset="0%" stop-color="#FEF9C3"/>
+                                            <stop offset="45%" stop-color="#F59E0B"/>
                                             <stop offset="100%" stop-color="#92400E"/>
                                         </linearGradient>
-                                        <radialGradient id="innerLight2" cx="50%" cy="60%" r="55%">
-                                            <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
-                                            <stop offset="50%" stop-color="#F59E0B" stop-opacity="0.5"/>
+                                        <radialGradient id="innerLight2" cx="50%" cy="68%" r="58%">
+                                            <stop offset="0%" stop-color="#FFFBEB" stop-opacity="1"/>
+                                            <stop offset="40%" stop-color="#FDE047" stop-opacity="0.72"/>
+                                            <stop offset="75%" stop-color="#F59E0B" stop-opacity="0.28"/>
                                             <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
                                         </radialGradient>
                                     </defs>
-                                    <!-- Golden Light Rays (Burst on click) -->
-                                    <g id="gift-light-rays" opacity="0.35">
-                                        <polygon points="84,65 18,-15 58,-20" fill="url(#innerLight2)"/>
-                                        <polygon points="84,65 68,-25 100,-25" fill="url(#innerLight2)"/>
-                                        <polygon points="84,65 110,-20 150,-15" fill="url(#innerLight2)"/>
+
+                                    <!-- Luminous Golden Light Rays Peeking Out -->
+                                    <g id="gift-light-rays" opacity="0.65">
+                                        <polygon points="84,64 6,-22 52,-28" fill="url(#innerLight2)"/>
+                                        <polygon points="84,64 60,-32 108,-32" fill="url(#innerLight2)"/>
+                                        <polygon points="84,64 116,-28 162,-22" fill="url(#innerLight2)"/>
                                     </g>
-                                    <!-- Chest Base -->
+
+                                    <!-- Glowing Inner Treasure Crack -->
+                                    <ellipse cx="84" cy="64" rx="60" ry="9" fill="#FEF08A" opacity="0.9"/>
+                                    <!-- Peeking Tiny Golden Stars / Treasures -->
+                                    <circle cx="58" cy="59" r="3" fill="#FFFBEB" class="star-twinkle"/>
+                                    <circle cx="84" cy="56" r="3.5" fill="#FDE68A" class="star-twinkle" style="animation-delay:0.5s"/>
+                                    <circle cx="110" cy="59" r="2.8" fill="#FFFBEB" class="star-twinkle" style="animation-delay:1.1s"/>
+
+                                    <!-- Chest Base with Ornate Gold Bands & Rivets -->
                                     <rect x="20" y="64" width="128" height="62" rx="10" fill="url(#woodDark2)" stroke="url(#goldTrim2)" stroke-width="3.5"/>
-                                    <rect x="44" y="64" width="12" height="62" fill="url(#goldTrim2)" opacity="0.85"/>
-                                    <rect x="112" y="64" width="12" height="62" fill="url(#goldTrim2)" opacity="0.85"/>
-                                    <line x1="22" y1="95" x2="146" y2="95" stroke="#1C0D04" stroke-width="2" opacity="0.6"/>
-                                    <!-- Chest Lid (Slightly ajar, bursts open on click) -->
-                                    <g id="gift-lid" style="transform-origin: 84px 64px; transform: translateY(-4px) rotate(-3deg);">
-                                        <path d="M16 64 C16 32, 42 20, 84 20 C126 20, 152 32, 152 64 Z" fill="url(#woodLid2)" stroke="url(#goldTrim2)" stroke-width="3.5"/>
-                                        <path d="M44 26 L56 24 L56 64 L44 64 Z" fill="url(#goldTrim2)" opacity="0.85"/>
-                                        <path d="M112 24 L124 26 L124 64 L112 64 Z" fill="url(#goldTrim2)" opacity="0.85"/>
-                                        <rect x="16" y="58" width="136" height="8" rx="3" fill="url(#goldTrim2)"/>
+                                    <rect x="44" y="64" width="12" height="62" fill="url(#goldTrim2)" opacity="0.9"/>
+                                    <rect x="112" y="64" width="12" height="62" fill="url(#goldTrim2)" opacity="0.9"/>
+                                    <line x1="22" y1="86" x2="146" y2="86" stroke="#1C0D04" stroke-width="1.8" opacity="0.55"/>
+                                    <line x1="22" y1="106" x2="146" y2="106" stroke="#1C0D04" stroke-width="1.8" opacity="0.55"/>
+                                    <!-- Gold Corner Studs -->
+                                    <circle cx="30" cy="74" r="2.2" fill="#FEF08A"/>
+                                    <circle cx="138" cy="74" r="2.2" fill="#FEF08A"/>
+                                    <circle cx="30" cy="116" r="2.2" fill="#FEF08A"/>
+                                    <circle cx="138" cy="116" r="2.2" fill="#FEF08A"/>
+                                    <!-- Front Unlocked Emblem Clasp -->
+                                    <rect x="72" y="66" width="24" height="20" rx="5" fill="#0F172A" stroke="url(#goldTrim2)" stroke-width="2.5"/>
+                                    <circle cx="84" cy="76" r="4" fill="#34D399" opacity="0.95"/>
+
+                                    <!-- Chest Lid (Ajar with glowing highlight, bursts open on click) -->
+                                    <g id="gift-lid" style="transform-origin: 84px 64px; transform: translateY(-7px) rotate(-5deg);">
+                                        <path d="M16 64 C16 30, 42 18, 84 18 C126 18, 152 30, 152 64 Z" fill="url(#woodLid2)" stroke="url(#goldTrim2)" stroke-width="3.5"/>
+                                        <path d="M44 25 L56 23 L56 64 L44 64 Z" fill="url(#goldTrim2)" opacity="0.9"/>
+                                        <path d="M112 23 L124 25 L124 64 L112 64 Z" fill="url(#goldTrim2)" opacity="0.9"/>
+                                        <!-- Glossy Highlight Arc on Lid -->
+                                        <path d="M34 38 C52 26, 116 26, 134 38" stroke="#FEF9C3" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+                                        <rect x="16" y="57" width="136" height="9" rx="3.5" fill="url(#goldTrim2)"/>
+                                        <!-- Lid Studs -->
+                                        <circle cx="28" cy="61.5" r="1.8" fill="#78350F"/>
+                                        <circle cx="140" cy="61.5" r="1.8" fill="#78350F"/>
                                     </g>
                                 </svg>
                             </div>
                         </button>
 
-                        <p class="text-xs text-amber-200 animate-pulse">Sentuh peti harta karun untuk membuka ✨</p>
+                        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-400/10 border border-amber-300/30 text-xs text-amber-200 font-semibold animate-pulse">
+                            <span>✦</span> Sentuh peti harta karun untuk membuka <span>✦</span>
+                        </div>
                     </div>
 
                     <!-- Congrats Splash right after opening -->
@@ -2190,30 +2426,55 @@
                                         </div>
                                         <div onclick="openCurrentCinemaLightbox()" id="cinema-stage-frame"
                                             style="perspective: 1100px;"
-                                            class="cursor-pointer rounded-2xl md:rounded-3xl overflow-hidden bg-black/55 border border-white/15 shadow-[0_25px_65px_-15px_rgba(0,0,0,0.9)] aspect-[16/10] relative group">
+                                            class="cursor-pointer rounded-2xl md:rounded-3xl overflow-hidden bg-black/70 border border-amber-200/25 ring-1 ring-white/10 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.92),0_0_40px_-10px_rgba(251,191,36,0.18)] aspect-[16/10] relative group">
                                             <div id="cinema-layer-a"
                                                 class="cinema-slide-layer flex items-center justify-center">
                                                 <img id="cinema-img-a" src="LOGO%20CE.png" alt="Kenangan CE 2026"
-                                                    class="w-full h-full object-cover object-center">
+                                                    class="w-full h-full object-cover object-center cinema-film-grade">
                                             </div>
                                             <div id="cinema-layer-b"
                                                 class="cinema-slide-layer flex items-center justify-center"
                                                 style="opacity: 0;">
                                                 <img id="cinema-img-b" src="LOGO%20CE.png" alt="Kenangan CE 2026"
-                                                    class="w-full h-full object-cover object-center">
+                                                    class="w-full h-full object-cover object-center cinema-film-grade">
+                                            </div>
+                                            <!-- Analog Vignette + Subtle Film HUD Frame -->
+                                            <div class="pointer-events-none absolute inset-0 cinema-vignette z-[5]"></div>
+                                            <!-- Corner Viewfinder Brackets -->
+                                            <div class="pointer-events-none absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-amber-200/55 rounded-tl-sm z-[6]"></div>
+                                            <div class="pointer-events-none absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-amber-200/55 rounded-tr-sm z-[6]"></div>
+                                            <div class="pointer-events-none absolute bottom-4 left-3 w-4 h-4 border-b-2 border-l-2 border-amber-200/55 rounded-bl-sm z-[6]"></div>
+                                            <div class="pointer-events-none absolute bottom-4 right-3 w-4 h-4 border-b-2 border-r-2 border-amber-200/55 rounded-br-sm z-[6]"></div>
+                                            <!-- Film Stamp Badges -->
+                                            <div class="pointer-events-none absolute top-3.5 left-9 z-[6] flex items-center gap-1.5 text-[9px] font-mono tracking-[0.2em] uppercase text-amber-100/80 drop-shadow">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse"></span>
+                                                CE '26 · REEL
+                                            </div>
+                                            <div class="pointer-events-none absolute bottom-4 right-9 z-[6] text-[9px] font-mono tracking-[0.22em] text-amber-200/75 drop-shadow">
+                                                15 · 12 · 26
                                             </div>
                                             <!-- Cinematic Light Sheen Sweep -->
-                                            <div id="cinema-sheen" class="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/15 to-transparent -skew-x-12 opacity-0"></div>
+                                            <div id="cinema-sheen" class="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-amber-100/20 to-transparent -skew-x-12 opacity-0 z-[7]"></div>
+                                            <!-- Slide Progress Bar -->
+                                            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-white/10 z-[8]">
+                                                <div id="cinema-slide-bar" class="h-full bg-gradient-to-r from-amber-300 via-rose-300 to-amber-200 w-0"></div>
+                                            </div>
                                         </div>
                                     </div>
 
                                     <!-- Emotional Serif Quote (Syncs with slide) -->
-                                    <div
-                                        class="max-w-xl text-center px-2 min-h-[3.5rem] flex items-center justify-center">
-                                        <p id="cinema-quote"
-                                            class="font-serif-lyric italic text-base sm:text-lg md:text-xl text-white/95 leading-relaxed lyric-fade-enter drop-shadow">
-                                            Terima kasih sudah bertahan sampai titik ini.
-                                        </p>
+                                    <div class="max-w-xl text-center px-3 space-y-2">
+                                        <div class="flex items-center justify-center gap-3 opacity-60">
+                                            <span class="h-px w-8 bg-gradient-to-r from-transparent to-amber-300/70"></span>
+                                            <span class="text-[10px] text-amber-200">✦</span>
+                                            <span class="h-px w-8 bg-gradient-to-l from-transparent to-amber-300/70"></span>
+                                        </div>
+                                        <div class="min-h-[3.5rem] flex items-center justify-center">
+                                            <p id="cinema-quote"
+                                                class="font-serif-lyric italic text-base sm:text-lg md:text-xl text-white/95 leading-relaxed drop-shadow">
+                                                Terima kasih sudah bertahan sampai titik ini.
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -2233,6 +2494,36 @@
                                 Sebentar lagi kita bakal jalan di jalur masing-masing. Terima kasih sudah jadi rumah
                                 yang nggak tergantikan, Creative Enterprise 2026.
                             </p>
+                        </div>
+
+                        <!-- Mini Journey Stats + Kirim Pelukan Interaktif -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                            <div class="bg-white/[0.03] border border-white/10 rounded-2xl p-4 text-center">
+                                <div class="text-2xl md:text-3xl font-black text-amber-200 tabular-nums" data-kstat="15">0</div>
+                                <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold mt-1">CE Family</div>
+                            </div>
+                            <div class="bg-white/[0.03] border border-white/10 rounded-2xl p-4 text-center">
+                                <div class="text-2xl md:text-3xl font-black text-rose-200 tabular-nums" data-kstat="19">0</div>
+                                <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold mt-1">Momen Acara</div>
+                            </div>
+                            <div class="bg-white/[0.03] border border-white/10 rounded-2xl p-4 text-center">
+                                <div class="text-2xl md:text-3xl font-black text-white tabular-nums" data-kstat="874">0</div>
+                                <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold mt-1">Foto Kenangan</div>
+                            </div>
+                            <div class="bg-white/[0.03] border border-white/10 rounded-2xl p-4 text-center">
+                                <div class="text-2xl md:text-3xl font-black text-emerald-200 tabular-nums" data-kstat="1">0</div>
+                                <div class="text-[10px] uppercase tracking-widest text-slate-400 font-bold mt-1">Rumah Terbaik</div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col items-center gap-2 pt-1">
+                            <button type="button" onclick="sendKenanganHug(event)" id="btn-kirim-pelukan"
+                                class="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-gradient-to-r from-rose-500/25 via-pink-500/20 to-amber-500/25 hover:from-rose-500/40 hover:to-amber-500/35 border border-rose-300/35 text-rose-100 text-xs sm:text-sm font-bold shadow-[0_0_25px_rgba(244,63,94,0.22)] hover:scale-105 active:scale-95 transition-all">
+                                <span class="text-base">🤍</span>
+                                <span>Kirim Pelukan untuk CE 2026</span>
+                                <span id="kenangan-hug-count" class="px-2.5 py-0.5 rounded-full bg-white/15 text-amber-200 text-xs font-black tabular-nums">0</span>
+                            </button>
+                            <p class="text-[11px] text-slate-400">Ketuk sebanyak yang kamu mau — terhitung bareng seluruh CE Family</p>
                         </div>
 
                         <div onclick="openKenanganLetter()" id="kenangan-envelope-card"
@@ -2257,6 +2548,44 @@
                                     suratnya →</span>
                             </div>
                         </div>
+
+                        <!-- Realtime Guestbook: Pesan Terakhir CE Family 2026 -->
+                        <div class="pt-6 text-left">
+                            <div class="bg-white/[0.03] border border-white/10 rounded-3xl p-5 md:p-7 space-y-5">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <div class="text-[10px] uppercase tracking-[0.22em] text-amber-300/90 font-bold">Buku Tamu Perpisahan</div>
+                                        <h3 class="font-serif-lyric italic text-xl md:text-2xl text-white mt-0.5">Tinggalkan Pesan Terakhir</h3>
+                                    </div>
+                                    <span id="guestbook-count-badge" class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-slate-300">0 pesan</span>
+                                </div>
+
+                                <form id="kenangan-guestbook-form" onsubmit="submitKenanganNote(event)" class="space-y-3">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1">Dari</label>
+                                            <select id="gb-from" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-xs sm:text-sm text-white focus:border-amber-300/60 outline-none"></select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1">Untuk (Opsional)</label>
+                                            <input id="gb-to" type="text" maxlength="50" placeholder="Semua CE Family 2026" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-xs sm:text-sm text-white placeholder-slate-500 focus:border-amber-300/60 outline-none">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1">Pesan Terakhirmu</label>
+                                        <textarea id="gb-msg" rows="2" required maxlength="360" placeholder="Tulis pesan, terima kasih, atau harapan buat CE 2026..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-xs sm:text-sm text-white placeholder-slate-500 focus:border-amber-300/60 outline-none resize-none"></textarea>
+                                    </div>
+                                    <div class="flex justify-end">
+                                        <button type="submit" id="gb-submit-btn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-500/80 to-rose-500/80 hover:from-amber-400 hover:to-rose-400 text-slate-950 font-extrabold text-xs transition-all shadow-lg active:scale-95">
+                                            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                                            Kirim Pesan
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <div id="kenangan-guestbook-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 max-h-[360px] overflow-y-auto pr-1 custom-scrollbar"></div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Unified Shuffled Aesthetic Gallery Header -->
@@ -2275,11 +2604,11 @@
                     <!-- Gallery Content -->
                     <div id="kenangan-gallery-container" class="px-4 md:px-10 pb-10 max-w-7xl mx-auto"></div>
 
-                    <!-- End Credits: All Member Names -->
+                    <!-- End Credits: All Member Names + Cinematic Roll Credits -->
                     <div id="kenangan-credits-section"
                         class="px-6 md:px-12 pt-8 pb-16 max-w-4xl mx-auto text-center border-t border-white/10 space-y-6">
                         <div class="space-y-2">
-                            <p class="text-[11px] uppercase tracking-[0.25em] text-amber-300/80 font-bold">End Credits
+                            <p class="text-[11px] uppercase tracking-[0.25em] text-amber-300/80 font-bold">End Credits · Director of Development, 4 C-Level & 10 Staff
                             </p>
                             <h3 class="font-serif-lyric italic text-2xl md:text-3xl text-white">Untuk Setiap Nama yang
                                 Pernah Ada di Sini</h3>
@@ -2290,7 +2619,37 @@
                             "Satu nama saja nggak ada, ceritanya nggak akan sama. Terima kasih sudah hadir di Creative
                             Enterprise 2026."
                         </p>
+                        <div class="pt-2">
+                            <button type="button" onclick="openRollCredits()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-amber-300/30 text-amber-200 text-xs font-bold transition-all hover:scale-105 active:scale-95 shadow-lg">
+                                <i data-lucide="film" class="w-4 h-4"></i>
+                                Putar Credits Film
+                            </button>
+                        </div>
                     </div>
+                </div>
+
+                <!-- AUTO-SCROLL CINEMA MODE FLOATING PILL -->
+                <div id="kenangan-autoscroll-pill" class="fixed bottom-5 right-5 z-[9990] hidden items-center gap-3 px-4 py-2.5 rounded-full bg-slate-950/90 border border-amber-300/35 text-amber-100 text-xs font-bold shadow-[0_12px_35px_rgba(0,0,0,0.75)]">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                    <span>Menjelajahi 874 Momen...</span>
+                    <button type="button" onclick="stopGalleryAutoScroll()" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] text-slate-200 font-semibold transition-all">
+                        Hentikan
+                    </button>
+                </div>
+
+                <!-- CINEMATIC FILM ROLL CREDITS MODAL (GPU 60fps, NO BACKDROP BLUR STUTTER) -->
+                <div id="kenangan-credits-modal" onclick="if(event.target===this) closeRollCredits()" class="fixed inset-0 z-[10002] hidden bg-[#05070e] overflow-hidden flex flex-col items-center justify-start">
+                    <div class="absolute top-4 right-4 z-20 flex items-center gap-2">
+                        <button type="button" onclick="toggleRollCreditsPause()" id="credits-pause-btn" class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/15 transition-all">
+                            Jeda
+                        </button>
+                        <button type="button" onclick="closeRollCredits()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-all">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <div class="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#05070e] to-transparent z-10"></div>
+                    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#05070e] to-transparent z-10"></div>
+                    <div id="film-roll-content" class="film-roll-gpu max-w-lg w-full px-6 text-center space-y-12 text-white"></div>
                 </div>
 
                 <!-- LAST LETTER MODAL -->
@@ -2381,30 +2740,39 @@
                 </div>
 
                 <!-- PHOTO LIGHTBOX MODAL -->
-                <div id="kenangan-lightbox"
+                <div id="kenangan-lightbox" onclick="if(event.target===this) closeKenanganLightbox()"
                     class="fixed inset-0 z-[10000] hidden bg-black/95 backdrop-blur-md flex flex-col items-center justify-center p-4">
                     <div class="w-full max-w-5xl flex items-center justify-between text-white mb-3 px-2">
                         <div>
                             <div id="lb-album-title" class="text-sm font-bold text-amber-200"></div>
                             <div id="lb-counter" class="text-xs text-slate-400"></div>
                         </div>
-                        <button onclick="closeKenanganLightbox()"
-                            class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all">
-                            <i data-lucide="x" class="w-5 h-5"></i>
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <a id="lb-download" href="" download="kenangan-ce-2026.webp"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/40 text-amber-200 text-xs font-bold transition-all"
+                                title="Simpan Foto">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span class="hidden sm:inline">Simpan</span>
+                            </a>
+                            <button onclick="closeKenanganLightbox()"
+                                class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-all">
+                                <i data-lucide="x" class="w-5 h-5"></i>
+                            </button>
+                        </div>
                     </div>
-                    <div class="relative w-full max-w-5xl flex items-center justify-center flex-1 min-h-0">
+                    <div id="lb-swipe-area" class="relative w-full max-w-5xl flex items-center justify-center flex-1 min-h-0" onclick="if(event.target===this) closeKenanganLightbox()">
                         <button onclick="stepKenanganLightbox(-1)"
                             class="absolute left-2 md:left-4 z-10 p-3 rounded-full bg-black/60 hover:bg-black/80 text-white border border-white/15 transition-all">
                             <i data-lucide="chevron-left" class="w-6 h-6"></i>
                         </button>
                         <img id="lb-img" src="" alt="Kenangan CE 2026"
-                            class="max-h-[78vh] max-w-full object-contain rounded-xl shadow-2xl">
+                            class="max-h-[78vh] max-w-full object-contain rounded-xl shadow-2xl select-none">
                         <button onclick="stepKenanganLightbox(1)"
                             class="absolute right-2 md:right-4 z-10 p-3 rounded-full bg-black/60 hover:bg-black/80 text-white border border-white/15 transition-all">
                             <i data-lucide="chevron-right" class="w-6 h-6"></i>
                         </button>
                     </div>
+                    <p class="text-[11px] text-slate-500 mt-2">Geser kiri/kanan di HP atau gunakan panah keyboard</p>
                 </div>
             </div>
 
@@ -4415,6 +4783,100 @@
             return Date.now() >= getEffectiveTargetMs();
         }
 
+        // =========================================================================
+        // WEB AUDIO SFX (ZERO EXTERNAL FILES) & AMBIENT EMBERS
+        // =========================================================================
+        let kenanganAudioCtx = null;
+        function getKenanganAudioCtx() {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            if (!kenanganAudioCtx) kenanganAudioCtx = new Ctx();
+            if (kenanganAudioCtx.state === 'suspended') {
+                kenanganAudioCtx.resume().catch(() => {});
+            }
+            return kenanganAudioCtx;
+        }
+
+        function playKenanganSfx(type) {
+            try {
+                const ctx = getKenanganAudioCtx();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                if (type === 'shake') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(160, now);
+                    osc.frequency.exponentialRampToValueAtTime(70, now + 0.12);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+                    osc.connect(gain).connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.14);
+                } else if (type === 'unlock') {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+                        gain.gain.setValueAtTime(0.001, now + i * 0.08);
+                        gain.gain.linearRampToValueAtTime(0.1, now + i * 0.08 + 0.03);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.55);
+                        osc.connect(gain).connect(ctx.destination);
+                        osc.start(now + i * 0.08);
+                        osc.stop(now + i * 0.08 + 0.6);
+                    });
+                } else if (type === 'chestOpen') {
+                    [261.63, 329.63, 392.0, 493.88, 587.33, 783.99].forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.07);
+                        gain.gain.setValueAtTime(0.001, now + i * 0.07);
+                        gain.gain.linearRampToValueAtTime(0.09, now + i * 0.07 + 0.04);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 1.1);
+                        osc.connect(gain).connect(ctx.destination);
+                        osc.start(now + i * 0.07);
+                        osc.stop(now + i * 0.07 + 1.2);
+                    });
+                } else if (type === 'hug') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(587.33, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.16);
+                    gain.gain.setValueAtTime(0.07, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                    osc.connect(gain).connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.24);
+                }
+            } catch (e) { }
+        }
+
+        function startKenanganEmbers() {
+            const layer = document.getElementById('kenangan-embers-layer');
+            if (!layer) return;
+            layer.classList.remove('hidden');
+            if (layer.dataset.spawned === '1') return;
+            layer.dataset.spawned = '1';
+            const colors = ['rgba(253,230,138,0.65)', 'rgba(251,113,133,0.45)', 'rgba(255,255,255,0.45)'];
+            let html = '';
+            for (let i = 0; i < 22; i++) {
+                const size = (2.5 + Math.random() * 4).toFixed(1);
+                const left = (Math.random() * 100).toFixed(1);
+                const dur = (9 + Math.random() * 11).toFixed(1);
+                const delay = (-Math.random() * 15).toFixed(1);
+                const col = colors[i % colors.length];
+                html += `<span class="ember-dot" style="width:${size}px;height:${size}px;left:${left}%;background:${col};box-shadow:0 0 8px ${col};animation-duration:${dur}s;animation-delay:${delay}s;"></span>`;
+            }
+            layer.innerHTML = html;
+        }
+
+        function stopKenanganEmbers() {
+            document.getElementById('kenangan-embers-layer')?.classList.add('hidden');
+        }
+
         function setKenanganStage(stage) {
             const cdEl = document.getElementById('kenangan-countdown-stage');
             const giftEl = document.getElementById('kenangan-gift-stage');
@@ -4432,7 +4894,19 @@
                 giftEl.classList.remove('hidden');
                 document.getElementById('gift-prompt-wrap')?.classList.remove('hidden');
                 document.getElementById('gift-congrats-splash')?.classList.add('hidden');
-                document.getElementById('gift-lid')?.classList.remove('gift-lid-opening');
+                const lid = document.getElementById('gift-lid');
+                const rays = document.getElementById('gift-light-rays');
+                if (lid) {
+                    lid.classList.remove('gift-lid-opening');
+                    if (typeof gsap !== 'undefined') {
+                        gsap.killTweensOf(lid);
+                        gsap.set(lid, { y: -7, rotation: -5, opacity: 1 });
+                    }
+                }
+                if (rays && typeof gsap !== 'undefined') {
+                    gsap.killTweensOf(rays);
+                    gsap.set(rays, { opacity: 0.65, scale: 1 });
+                }
                 pauseKenanganAudio();
             } else if (stage === 'memories') {
                 memEl.classList.remove('hidden');
@@ -4442,6 +4916,8 @@
                     else backBtn.classList.add('hidden');
                 }
                 renderKenanganGallery();
+                animateKenanganStats();
+                initKenanganGuestbookAndHugs();
             }
             safeCreateIcons();
         }
@@ -4464,8 +4940,8 @@
             showChestChatBubble('Setelah perjalanan panjang... kuncinya akhirnya datang! ✨🗝️');
             if (typeof gsap !== 'undefined') {
                 gsap.fromTo(keyEl,
-                    { opacity: 0, x: 90, y: -90, scale: 0.3, rotation: -90 },
-                    { opacity: 0.9, x: 10, y: -15, scale: 0.95, rotation: 15, duration: 2.5, ease: 'power2.out' }
+                    { opacity: 0, x: 105, y: -90, scale: 0.3, rotation: -90 },
+                    { opacity: 0.95, x: 70, y: -44, scale: 0.95, rotation: 10, duration: 2.5, ease: 'power2.out' }
                 );
             }
         }
@@ -4496,6 +4972,20 @@
             if (journeyEl) {
                 journeyEl.textContent = getKeyJourneyStory(diff);
             }
+            const daysLeft = diff / (1000 * 60 * 60 * 24);
+            const activeCls = 'px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/40 shadow-[0_0_12px_rgba(251,191,36,0.25)]';
+            const idleCls = 'px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-slate-400';
+            [
+                ['ms-prep', true],
+                ['ms-h10', daysLeft <= 10],
+                ['ms-h7', daysLeft <= 7],
+                ['ms-h3', daysLeft <= 3],
+                ['ms-h1', daysLeft <= 1],
+                ['ms-dday', diff <= 15500]
+            ].forEach(([id, reached]) => {
+                const el = document.getElementById(id);
+                if (el) el.className = reached ? activeCls : idleCls;
+            });
 
             if (diff <= 15500 && diff > 10500) {
                 startKeyApproachAt15s();
@@ -4601,6 +5091,7 @@
             const hint = document.getElementById('locked-chest-hint');
             const msg = CHEST_TEASE_MESSAGES[chestNudgeCount % CHEST_TEASE_MESSAGES.length];
             chestNudgeCount++;
+            playKenanganSfx('shake');
             showChestChatBubble(msg);
 
             if (chest && typeof gsap !== 'undefined') {
@@ -4621,34 +5112,38 @@
 
             if (typeof gsap !== 'undefined') {
                 if (glowEl) gsap.to(glowEl, { opacity: 1, scale: 1.45, backgroundColor: 'rgba(251,191,36,0.4)', duration: 2.2, ease: 'power2.out' });
-                gsap.set(keyEl, { opacity: 0, x: 45, y: -65, scale: 0.4 });
-                showChestChatBubble('Eh... kuncinya mulai kelihatan tuh! ✨🗝️');
+                if (keyEl.dataset.approaching !== '1') {
+                    gsap.set(keyEl, { opacity: 0, x: 100, y: -85, scale: 0.35 });
+                } else {
+                    gsap.killTweensOf(keyEl);
+                }
+                showChestChatBubble('Sisa 10 detik! Kuncinya mulai muter cari gembok ✨🗝️');
 
                 const dropSpark = () => {
                     const box = document.getElementById('chest-particles');
                     if (!box) return;
                     const s = document.createElement('div');
-                    s.style.cssText = 'position:absolute;left:50%;top:35%;width:5px;height:5px;border-radius:9999px;background:#FDE68A;box-shadow:0 0 10px #F59E0B;';
+                    s.style.cssText = 'position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:9999px;background:#FDE68A;box-shadow:0 0 10px #F59E0B;';
                     box.appendChild(s);
                     gsap.fromTo(s,
-                        { x: (Math.random() - 0.5) * 70, y: (Math.random() - 0.5) * 40, scale: 1, opacity: 0.9 },
+                        { x: (Math.random() - 0.5) * 90, y: (Math.random() - 0.5) * 65, scale: 1, opacity: 0.9 },
                         { y: '+=25', scale: 0, opacity: 0, duration: 0.8, ease: 'power2.out', onComplete: () => s.remove() }
                     );
                 };
 
                 keyArrivalTl = gsap.timeline();
                 keyArrivalTl
-                    // Phase 1: Key flies in from afar & reveals with glow
-                    .to(keyEl, { opacity: 1, x: -135, y: 12, rotation: -180, scaleX: -1.15, scaleY: 1.15, duration: 1.4, ease: 'power2.inOut', onUpdate: () => { if (Math.random() < 0.25) dropSpark(); } })
-                    // Phase 2: Swoop under & orbit upward
-                    .to(keyEl, { x: -75, y: 78, rotation: 90, scaleX: 1.3, scaleY: 1.3, duration: 1.2, ease: 'sine.inOut', onUpdate: () => { if (Math.random() < 0.3) dropSpark(); } })
+                    // Phase 1: Wide sweep left around chest
+                    .to(keyEl, { opacity: 1, x: -82, y: -32, rotation: -180, scaleX: -1.12, scaleY: 1.12, duration: 1.35, ease: 'power2.inOut', onUpdate: () => { if (Math.random() < 0.25) dropSpark(); } })
+                    // Phase 2: Swoop under padlock to bottom-right
+                    .to(keyEl, { x: 52, y: 46, rotation: 90, scaleX: 1.22, scaleY: 1.22, duration: 1.2, ease: 'sine.inOut', onUpdate: () => { if (Math.random() < 0.3) dropSpark(); } })
                     // Phase 3: Figure-8 loop around the chest
-                    .to(keyEl, { x: -15, y: 18, rotation: 360, scaleX: -1.25, scaleY: 1.25, duration: 1.1, ease: 'power1.inOut', onUpdate: () => { if (Math.random() < 0.3) dropSpark(); } })
-                    .to(keyEl, { x: -115, y: -6, rotation: 540, scaleX: 1.35, scaleY: 1.35, duration: 1.1, ease: 'sine.inOut', onUpdate: () => { if (Math.random() < 0.35) dropSpark(); } })
-                    // Phase 4: Spiral tighten & hover right in front of the keyhole
-                    .to(keyEl, { x: -72, y: 36, rotation: 720, scaleX: 1.25, scaleY: 1.25, duration: 1.2, ease: 'elastic.out(1, 0.5)', onComplete: dropSpark })
-                    // Phase 5: Subtle tense hover pulse waiting for 00
-                    .to(keyEl, { y: 44, scale: 1.3, rotation: 745, duration: 0.8, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+                    .to(keyEl, { x: 80, y: -28, rotation: 360, scaleX: -1.18, scaleY: 1.18, duration: 1.1, ease: 'power1.inOut', onUpdate: () => { if (Math.random() < 0.3) dropSpark(); } })
+                    .to(keyEl, { x: -64, y: 34, rotation: 540, scaleX: 1.25, scaleY: 1.25, duration: 1.1, ease: 'sine.inOut', onUpdate: () => { if (Math.random() < 0.35) dropSpark(); } })
+                    // Phase 4: Align horizontally right beside the padlock, tip aimed straight LEFT at keyhole
+                    .to(keyEl, { x: 42, y: 0, rotation: 720, scaleX: 1.1, scaleY: 1.1, duration: 1.15, ease: 'elastic.out(1, 0.5)', onComplete: dropSpark })
+                    // Phase 5: Gentle poised horizontal pull-back waiting for 00
+                    .to(keyEl, { x: 34, y: 0, scaleX: 1.15, scaleY: 1.15, duration: 0.7, yoyo: true, repeat: -1, ease: 'sine.inOut' });
             } else {
                 keyEl.classList.add('key-arriving');
             }
@@ -4682,11 +5177,13 @@
             const hintEl = document.getElementById('locked-chest-hint');
 
             if (keyArrivalTl) { keyArrivalTl.kill(); keyArrivalTl = null; }
+            playKenanganSfx('unlock');
 
             if (typeof gsap !== 'undefined' && keyEl && padlock && lid) {
                 const tl = gsap.timeline();
-                tl.to(keyEl, { x: -72, y: 58, rotation: 765, scaleX: 1.15, scaleY: 1.15, duration: 0.45, ease: 'power3.out' })
-                  .to(keyEl, { rotation: 855, duration: 0.3, ease: 'back.out(2)' })
+                // Slide straight LEFT into the padlock keyhole, then turn 90deg upright!
+                tl.to(keyEl, { x: 20, y: 0, rotation: 720, scaleX: 1.08, scaleY: 1.08, duration: 0.4, ease: 'power3.out' })
+                  .to(keyEl, { rotation: 810, duration: 0.35, ease: 'back.out(2)' })
                   .to(shackle, { y: -9, rotation: -22, transformOrigin: '74px 62px', stroke: '#34D399', duration: 0.35, ease: 'back.out(2)' })
                   .to(padlock, { y: 12, opacity: 0, scale: 0.7, duration: 0.35, ease: 'power2.in' }, '+=0.05')
                   .to(keyEl, { opacity: 0, scale: 0.5, duration: 0.25 }, '<')
@@ -4711,6 +5208,8 @@
             const v = document.getElementById('view-kenangan');
             if (v) { v.classList.remove('hidden'); v.classList.add('fade-in'); }
             activeTab = 'kenangan';
+            document.getElementById('kenangan-side-decor')?.classList.remove('hidden');
+            startKenanganEmbers();
             initKenanganView();
             safeCreateIcons();
         }
@@ -4718,6 +5217,23 @@
 
         function closeKenanganToLogin() {
             pauseKenanganAudio();
+            stopKenanganEmbers();
+            document.getElementById('kenangan-side-decor')?.classList.add('hidden');
+            if (kenanganTimer) { clearInterval(kenanganTimer); kenanganTimer = null; }
+            if (kenanganBatchTimer) { clearTimeout(kenanganBatchTimer); kenanganBatchTimer = null; }
+            if (keyArrivalTl) { keyArrivalTl.kill(); keyArrivalTl = null; }
+            if (chestFloatTween) { chestFloatTween.kill(); chestFloatTween = null; }
+            kenanganUnlockingStarted = false;
+            localUnlockTargetMs = null;
+            const keyEl = document.getElementById('countdown-arriving-key');
+            if (keyEl) {
+                delete keyEl.dataset.approaching;
+                delete keyEl.dataset.arriving;
+                if (typeof gsap !== 'undefined') gsap.killTweensOf(keyEl);
+            }
+            closeRollCredits();
+            closeKenanganLetter();
+            closeKenanganLightbox();
             document.body.style.backgroundColor = '';
             document.getElementById('view-kenangan')?.classList.add('hidden');
             document.getElementById('app-screen')?.classList.add('hidden');
@@ -4757,13 +5273,18 @@
             const splash = document.getElementById('gift-congrats-splash');
 
             if (typeof gsap !== 'undefined' && lid) {
-                gsap.to(lid, { y: -28, rotation: -18, duration: 0.7, ease: 'elastic.out(1, 0.45)' });
-                if (rays) gsap.to(rays, { opacity: 1, scale: 1.2, duration: 0.6, ease: 'power2.out' });
+                gsap.to(lid, { y: -36, rotation: -22, duration: 0.75, ease: 'elastic.out(1, 0.45)' });
+                if (rays) gsap.to(rays, { opacity: 1, scale: 1.35, duration: 0.65, ease: 'power2.out' });
+                const flash = document.getElementById('gift-burst-flash');
+                if (flash) {
+                    gsap.fromTo(flash, { opacity: 0.9 }, { opacity: 0, duration: 0.9, ease: 'power2.out' });
+                }
                 spawnChestSparkles('gift-particles');
             } else if (lid) {
                 lid.classList.add('gift-lid-opening');
             }
 
+            playKenanganSfx('chestOpen');
             playKenanganAudio();
 
             setTimeout(() => {
@@ -4816,6 +5337,11 @@
         }
 
         function showKenanganOutroAndReplay() {
+            stopGalleryAutoScroll();
+            const credModal = document.getElementById('kenangan-credits-modal');
+            if (credModal && !credModal.classList.contains('hidden')) {
+                closeRollCredits(true);
+            }
             const ov = document.getElementById('kenangan-outro-overlay');
             if (ov && activeTab === 'kenangan') {
                 ov.classList.remove('hidden');
@@ -4826,6 +5352,9 @@
             kenanganOutroTimer = setTimeout(() => {
                 hideKenanganOutro();
                 if (activeTab === 'kenangan') {
+                    window.scrollTo({ top: 0, behavior: 'auto' });
+                    cinemaSlideIdx = 0;
+                    showCinemaSlide(0);
                     const audio = document.getElementById('kenangan-audio');
                     if (audio) {
                         audio.currentTime = 0;
@@ -4869,110 +5398,25 @@
         const CINEMA_QUOTES = [
             'Terima kasih sudah *bertahan* sampai titik ini.',
             'Dari yang awalnya masih *canggung* pas baru kenal, sampai akhirnya hafal kebiasaan masing-masing.',
-            'Bukan cuma soal proker yang jalan, tapi *orang-orang* di baliknya yang tetap ada.',
-            'Kadang capeknya nggak kebilang, tapi entah kenapa selalu *kuat* kalau bareng.',
-            'Dari rapat yang molor sampai obrolan ngalor-ngidul yang nggak ada *habisnya*.',
             'Lucu ya, dulu kita cuma nama di daftar anggota, sekarang jadi *cerita* yang susah lupa.',
-            'Terima kasih sudah mau *saling* jaga, bahkan pas sama-sama lagi capek.',
-            'Ada banyak tawa yang cuma *kita* yang ngerti konteksnya.',
-            'Kalau suatu hari kangen suasana ini, tinggal *buka* lagi halaman ini.',
-            'Nggak semua pertemuan harus selamanya, tapi yang *tulus* pasti membekas.',
-            'Terima kasih sudah jadi *rumah* paling nyaman selama satu tahun ini.',
-            'Dari awal yang masih ragu, sampai akhirnya *bangga* pernah jadi bagian dari sini.',
-            'Setiap foto di sini punya *suara* dan ceritanya sendiri.',
-            'Capeknya udah lewat, yang tersisa sekarang cuma *rindu* dan rasa syukur.',
-            'Semoga langkah kita setelah ini selalu *dimudahkan*, di mana pun tempatnya.',
-            'Jangan lupa, kita pernah *berjuang* bareng di tahun yang sama.',
-            'Terima kasih untuk setiap ide gila yang akhirnya *kejadian* juga.',
+            'Bukan cuma soal proker yang jalan, tapi *orang-orang* di baliknya yang tetap ada.',
+            'Dari rapat yang molor sampai obrolan ngalor-ngidul yang nggak ada *habisnya*.',
+            'Kadang capeknya nggak kebilang, tapi entah kenapa selalu *kuat* kalau bareng.',
             'Ada hal-hal yang nggak tertulis di LPJ, tapi *tercatat* rapi di ingatan.',
-            'Dulu rasanya setahun itu lama, ternyata *sebentar* banget ya.',
-            'Kalau nanti ketemu di jalan, jangan sampai *asing* ya.',
-            'Banyak pelajaran yang nggak didapet di kelas, tapi *tumbuh* di sini.',
-            'Terima kasih sudah *sabar* menghadapi satu sama lain.',
-            'Kadang berantem kecil, ujung-ujungnya *ketawa* bareng lagi.',
-            'Nggak nyangka kita udah sampai di *ujung* masa jabatan.',
-            'Setiap momen kecil di sini ternyata *berharga* banget pas dilihat lagi.',
-            'Terima kasih buat yang selalu *dateng* meski jadwal lagi padet-padetnya.',
-            'Kalian keren, serius. Terima kasih sudah *kasih* yang terbaik.',
-            'Nanti pasti bakal kangen momen *nongkrong* habis rapat.',
-            'Ada hari-hari berat yang cuma bisa dilewati karena *bareng-bareng*.',
-            'Terima kasih sudah bikin tahun 2026 terasa *hidup*.',
-            'Bukan perpisahan yang sedih, cuma *babak* baru yang harus dimulai.',
-            'Setiap tawa di foto ini adalah bukti kalau kita pernah *bahagia* di sini.',
-            'Jangan pernah merasa sendiri, ingat masih ada *keluarga* kecil ini.',
-            'Terima kasih sudah *percaya* dan jalan bareng sampai garis akhir.',
-            'Waktu nggak bisa diulang, tapi *kenangan* ini bakal terus tinggal.',
-            'Dari yang awalnya cuma formalitas, jadi *beneran* peduli satu sama lain.',
-            'Semoga semua lelah kalian terbayar dengan *hal-hal* baik setelah ini.',
-            'Satu tahun yang penuh *warna*, drama, dan cerita tak terlupa.',
-            'Terima kasih sudah *mengisi* hari-hari kuliah jadi jauh lebih berarti.',
-            'Nanti kalau udah sibuk masing-masing, jangan *lupa* pernah ada di sini.',
-            'Kalian adalah alasan kenapa tempat ini selalu *dirindukan*.',
-            'Nggak ada tim yang sempurna, tapi kita *saling* melengkapi.',
-            'Terima kasih untuk semua *tenaga*, waktu, dan hati yang sudah ditaruh di sini.',
             'Momen-momen receh bareng kalian itu yang paling *susah* dicari gantinya.',
-            'Selamat atas semua yang sudah kita *lewati* dan capai bersama.',
-            'Ada rasa lega, ada juga rasa *berat* pas sadar ini udah selesai.',
-            'Terima kasih sudah jadi tempat *pulang* paling aman di tengah sibuknya kampus.',
-            'Setiap sudut tempat kita kumpul nanti pasti terasa *beda* tanpa kalian.',
+            'Terima kasih sudah mau *saling* jaga, bahkan pas sama-sama lagi capek.',
+            'Setiap acara yang sukses selalu punya *cerita* begadang dan tawa di belakangnya.',
+            'Banyak pelajaran yang nggak didapet di kelas, tapi *tumbuh* bareng kalian di sini.',
+            'Nanti pasti bakal kangen momen *nongkrong* habis rapat dan perjalanan bareng.',
+            'Dari pagi buta sampai tengah malam, semua terasa *ringan* kalau bareng-bareng.',
+            'Nggak ada tim yang sempurna, tapi kita selalu *saling* melengkapi.',
+            'Dulu rasanya setahun itu lama, ternyata *sebentar* banget ya.',
+            'Nanti kalau grup ini mulai sepi, ingat kita pernah *seramai* dan sehangat ini.',
             'Semoga persahabatan ini nggak ikut *demisioner* bareng jabatannya.',
-            'Terima kasih sudah mau *dengerin* keluh kesah yang nggak ada habisnya.',
-            'Dari pagi buta sampai tengah malam, semua terasa *ringan* kalau bareng.',
-            'Kita pernah jatuh bangun bareng, dan itu yang bikin kita *kuat*.',
-            'Terima kasih buat yang selalu *merangkul* pas ada yang mulai goyah.',
-            'Nggak semua orang punya kesempatan ketemu *tim* sehangat ini.',
-            'Foto-foto ini cuma sebagian kecil dari *jutaan* tawa yang pernah ada.',
-            'Terima kasih sudah *bertumbuh* bareng di sini.',
-            'Nanti kalau lihat foto ini lagi, pasti bakal *senyum-senyum* sendiri.',
-            'Ada cerita yang nggak perlu diceritakan ke siapa-siapa, cukup *kita* yang tahu.',
-            'Terima kasih sudah *ikhlas* berbagi waktu dan tenaga selama ini.',
-            'Setiap acara yang sukses selalu punya *cerita* begadang di belakangnya.',
-            'Semoga kalian selalu dikelilingi *orang-orang* baik di langkah berikutnya.',
-            'Terima kasih sudah *menyambut* hangat dari hari pertama.',
-            'Nggak terasa, sekarang kita udah siap *melepas* satu sama lain ke jalan masing-masing.',
-            'Kenangan terbaik emang selalu datang dari hal-hal yang nggak *direncanakan*.',
-            'Terima kasih sudah jadi *bagian* penting dari cerita tahun ini.',
-            'Kalau capek nanti, ingat pernah ada *masa* di mana kita sekuat ini.',
-            'Bukan cuma rekan kerja, tapi *teman* seperjuangan.',
-            'Terima kasih untuk setiap *dukungan* kecil yang berarti besar.',
-            'Sampai hari terakhir pun, kalian tetap *kompak* seperti biasa.',
-            'Nggak ada kata yang cukup buat *menggambarkan* betapa berharganya tahun ini.',
-            'Terima kasih sudah *mengajariku* banyak hal tanpa terasa menggurui.',
-            'Setiap perjalanan jauh bareng kalian selalu jadi *favorit*.',
-            'Semoga kita semua bisa *sukses* dengan versi terbaik masing-masing.',
-            'Terima kasih sudah tetap *stay* di saat keadaan lagi nggak mudah.',
-            'Ada tawa yang lepas, ada juga *haru* yang nggak sempat terucap.',
-            'Satu tahun mungkin singkat, tapi *rasanya* bakal awet bertahun-tahun.',
-            'Terima kasih sudah *menciptakan* ruang yang aman buat jadi diri sendiri.',
-            'Nanti kalau grup ini mulai sepi, ingat kita pernah *seramai* ini.',
-            'Terima kasih sudah *peduli*, bahkan lewat hal-hal paling sederhana.',
-            'Semua kerja keras ini nggak akan pernah *sia-sia*.',
-            'Dari yang nggak kenal sama sekali, sekarang rasanya *dekat* banget.',
-            'Terima kasih sudah *mewarnai* 2026 dengan cara yang paling indah.',
-            'Setiap foto adalah pengingat kalau kita pernah *sebahagia* itu.',
-            'Jangan berhenti jadi *orang* baik, di mana pun kalian berada nanti.',
-            'Terima kasih sudah *menjaga* api semangat ini tetap menyala.',
-            'Mungkin nanti jadwal kita nggak lagi *ketemu*, tapi doa baik selalu menyertai.',
-            'Terima kasih untuk setiap *kejutan* dan perayaan kecil yang bikin hangat.',
-            'Kita sudah melakukan yang *terbaik* yang kita bisa, dan itu sudah lebih dari cukup.',
-            'Ada kenangan yang terlalu *indah* untuk dilupakan begitu saja.',
-            'Terima kasih sudah *hadir* tepat di saat dibutuhkan.',
-            'Semoga suatu hari nanti kita bisa *kumpul* lengkap lagi seperti ini.',
-            'Setiap langkah kecil yang kita ambil bareng ternyata membawa kita *sejauh* ini.',
-            'Terima kasih sudah *memaafkan* segala kurang dan salah selama ini.',
-            'Kalian bukan cuma kenangan, kalian adalah *kebanggaan*.',
-            'Nanti kalau dunia terasa berat, ingat kalian pernah *hebat* di sini.',
-            'Terima kasih sudah *menemani* proses tumbuh yang nggak selalu mulus.',
-            'Setiap detik bareng kalian adalah *hadiah* yang nggak ternilai.',
+            'Kalau nanti ketemu di jalan, jangan pernah sampai *asing* ya.',
             'Sebentar lagi kita bakal jalan di *jalur* masing-masing.',
-            'Tapi semua cerita dan tawa di sini nggak akan pernah *hilang*.',
-            'Terima kasih sudah jadi *alasan* untuk selalu semangat datang.',
-            'Sampai ketemu di versi terbaik kita masing-masing, *teman-teman*.',
-            'Semua proker boleh selesai, tapi *ikatan* ini semoga tetap ada.',
-            'Terima kasih sudah *menulis* cerita paling manis di 2026.',
-            'Halaman ini akan selalu *terbuka* kapan pun kalian rindu.',
-            'Selamat *purna* tugas untuk kita semua.',
-            'Terima kasih telah menjadi *rumah* yang nggak tergantikan.',
+            'Tapi semua tawa, capek, dan momen di sini nggak akan pernah *hilang*.',
+            'Terima kasih sudah jadi *rumah* paling nyaman selama satu tahun ini.',
             'CONGRATS *CREATIVE ENTERPRISE 2026*. Sampai jumpa di cerita berikutnya.'
         ];
         let cinemaSlideIdx = 0;
@@ -5105,6 +5549,12 @@
                 cinemaActiveSlot = nextSlot;
             }
 
+            const barEl = document.getElementById('cinema-slide-bar');
+            if (barEl && typeof gsap !== 'undefined') {
+                gsap.killTweensOf(barEl);
+                gsap.fromTo(barEl, { width: '0%' }, { width: '100%', duration: 5.4, ease: 'none' });
+            }
+
             renderWordByWordQuote(CINEMA_QUOTES[cinemaSlideIdx % CINEMA_QUOTES.length]);
         }
 
@@ -5127,13 +5577,96 @@
         }
         window.openCurrentCinemaLightbox = openCurrentCinemaLightbox;
 
+        let galleryAutoScrollRaf = null;
+        let galleryAutoScrollActive = false;
+
+        function stopGalleryAutoScroll() {
+            galleryAutoScrollActive = false;
+            if (galleryAutoScrollRaf) {
+                cancelAnimationFrame(galleryAutoScrollRaf);
+                galleryAutoScrollRaf = null;
+            }
+            document.getElementById('kenangan-embers-layer')?.classList.remove('hidden');
+            const pill = document.getElementById('kenangan-autoscroll-pill');
+            if (pill) {
+                pill.classList.add('hidden');
+                pill.classList.remove('flex');
+            }
+            window.removeEventListener('wheel', stopGalleryAutoScroll);
+            window.removeEventListener('touchstart', stopGalleryAutoScroll);
+        }
+        window.stopGalleryAutoScroll = stopGalleryAutoScroll;
+
+        function startGalleryAutoScrollToCredits() {
+            stopGalleryAutoScroll();
+            const audio = document.getElementById('kenangan-audio');
+            if (activeTab !== 'kenangan' || !kenanganGiftOpened) return;
+
+            const remSongSec = (audio && isFinite(audio.duration) && audio.duration > 0)
+                ? Math.max(0, audio.duration - audio.currentTime)
+                : 115;
+            const reserveCreditsSec = 35;
+            if (remSongSec <= reserveCreditsSec + 4) {
+                openRollCredits(Math.max(20, remSongSec));
+                return;
+            }
+
+            // Pause fixed embers during fast scroll to keep frame pacing silky 60fps
+            document.getElementById('kenangan-embers-layer')?.classList.add('hidden');
+
+            const scrollDurationMs = (remSongSec - reserveCreditsSec) * 1000;
+            const startY = window.scrollY || 0;
+            let cachedMaxY = Math.max(startY + 400, document.documentElement.scrollHeight - window.innerHeight);
+
+            const pill = document.getElementById('kenangan-autoscroll-pill');
+            if (pill) {
+                pill.classList.remove('hidden');
+                pill.classList.add('flex');
+            }
+
+            galleryAutoScrollActive = true;
+            window.addEventListener('wheel', stopGalleryAutoScroll, { passive: true, once: true });
+            window.addEventListener('touchstart', stopGalleryAutoScroll, { passive: true, once: true });
+
+            const startTime = performance.now();
+            let lastScrollY = startY;
+            function tick(now) {
+                if (!galleryAutoScrollActive || activeTab !== 'kenangan') return;
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / scrollDurationMs);
+                const targetY = Math.round(startY + (cachedMaxY - startY) * progress);
+                if (targetY !== lastScrollY) {
+                    window.scrollTo(0, targetY);
+                    lastScrollY = targetY;
+                }
+
+                if (progress < 1) {
+                    galleryAutoScrollRaf = requestAnimationFrame(tick);
+                } else {
+                    stopGalleryAutoScroll();
+                    const curAudio = document.getElementById('kenangan-audio');
+                    const leftSec = (curAudio && isFinite(curAudio.duration))
+                        ? Math.max(20, curAudio.duration - curAudio.currentTime)
+                        : 35;
+                    openRollCredits(leftSec);
+                }
+            }
+            galleryAutoScrollRaf = requestAnimationFrame(tick);
+        }
+
         function startCinemaSlideshow() {
             if (cinemaSlideshowTimer) clearInterval(cinemaSlideshowTimer);
             cinemaSlideshowTimer = setInterval(() => {
                 if (activeTab === 'kenangan' && kenanganGiftOpened) {
-                    showCinemaSlide(cinemaSlideIdx + 1);
+                    const list = getCinemaSlides();
+                    if (list.length > 0 && cinemaSlideIdx >= list.length - 1) {
+                        stopCinemaSlideshow();
+                        startGalleryAutoScrollToCredits();
+                    } else {
+                        showCinemaSlide(cinemaSlideIdx + 1);
+                    }
                 }
-            }, 4900);
+            }, 5400);
         }
 
         function stopCinemaSlideshow() {
@@ -5143,28 +5676,76 @@
             }
         }
 
+        let kenanganVolFadeTimer = null;
+        function fadeKenanganVolume(audio, target, durationMs, onDone) {
+            if (!audio) return;
+            if (kenanganVolFadeTimer) { clearInterval(kenanganVolFadeTimer); kenanganVolFadeTimer = null; }
+            const start = audio.volume;
+            const steps = 16;
+            const stepMs = Math.max(15, Math.floor(durationMs / steps));
+            let cur = 0;
+            kenanganVolFadeTimer = setInterval(() => {
+                cur++;
+                const ratio = Math.min(1, cur / steps);
+                audio.volume = Math.max(0, Math.min(1, start + (target - start) * ratio));
+                if (cur >= steps) {
+                    clearInterval(kenanganVolFadeTimer);
+                    kenanganVolFadeTimer = null;
+                    if (typeof onDone === 'function') onDone();
+                }
+            }, stepMs);
+        }
+
         function playKenanganAudio() {
             const audio = document.getElementById('kenangan-audio');
             if (!audio) return;
             bindCinemaAudioProgress();
             audio.loop = false;
+            audio.volume = 0.05;
             const p = audio.play();
+            const onStarted = () => {
+                updateAudioUI(true);
+                fadeKenanganVolume(audio, 1, 900);
+                const barEl = document.getElementById('cinema-slide-bar');
+                if (barEl && typeof gsap !== 'undefined') gsap.getTweensOf(barEl).forEach(t => t.resume());
+                if (kenanganGiftOpened && activeTab === 'kenangan') startCinemaSlideshow();
+            };
             if (p && typeof p.then === 'function') {
-                p.then(() => updateAudioUI(true)).catch(() => updateAudioUI(false));
+                p.then(onStarted).catch(() => updateAudioUI(false));
             } else {
-                updateAudioUI(!audio.paused);
+                onStarted();
             }
         }
 
-        function pauseKenanganAudio() {
+        function pauseKenanganAudio(immediate = false) {
             stopCinemaSlideshow();
+            stopGalleryAutoScroll();
+            const barEl = document.getElementById('cinema-slide-bar');
+            if (barEl && typeof gsap !== 'undefined') gsap.getTweensOf(barEl).forEach(t => t.pause());
             hideKenanganOutro();
             const audio = document.getElementById('kenangan-audio');
             if (!audio) return;
-            if (!audio.paused) audio.pause();
+            if (!audio.paused) {
+                if (immediate) {
+                    if (kenanganVolFadeTimer) { clearInterval(kenanganVolFadeTimer); kenanganVolFadeTimer = null; }
+                    audio.pause();
+                } else {
+                    fadeKenanganVolume(audio, 0, 320, () => {
+                        audio.pause();
+                        audio.volume = 1;
+                    });
+                }
+            }
             updateAudioUI(false);
         }
         window.pauseKenanganAudio = pauseKenanganAudio;
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && activeTab === 'kenangan') {
+                const audio = document.getElementById('kenangan-audio');
+                if (audio && !audio.paused) pauseKenanganAudio(true);
+            }
+        });
 
         function toggleKenanganAudio() {
             const audio = document.getElementById('kenangan-audio');
@@ -5201,13 +5782,28 @@
         window.reshuffleKenanganGallery = reshuffleKenanganGallery;
 
         function createKenanganCardHtml(item, index) {
+            const tilts = ['-1.3deg', '1.1deg', '-0.7deg', '1.4deg', '-1deg', '0.6deg'];
+            const tapeRots = ['-4deg', '3deg', '-2deg', '4deg', '-3deg', '2deg'];
+            const tapeColors = [
+                'rgba(251, 191, 36, 0.32)',
+                'rgba(251, 113, 133, 0.28)',
+                'rgba(253, 230, 138, 0.28)',
+                'rgba(196, 181, 253, 0.26)'
+            ];
+            const tilt = tilts[index % tilts.length];
+            const tapeRot = tapeRots[index % tapeRots.length];
+            const tapeColor = tapeColors[index % tapeColors.length];
+            const showTape = index % 2 === 0;
+            const num = String(index + 1).padStart(2, '0');
             return `
-                <div onclick="openKenanganLightbox(${index})" class="kenangan-photo-card cursor-pointer rounded-2xl overflow-hidden bg-white/[0.04] p-1.5 border border-white/10 relative group shadow-lg">
-                    <div class="rounded-xl overflow-hidden bg-slate-900/80 relative aspect-[4/5]">
-                        <img src="${item.src}" alt="${item.title}" loading="lazy" decoding="async" onerror="this.closest('.kenangan-photo-card')?.remove()" class="w-full h-full object-cover object-center block transition-transform duration-500 group-hover:scale-105">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2.5">
-                            <span class="text-[10px] font-semibold text-amber-100/95 truncate">${item.title}</span>
-                        </div>
+                <div onclick="openKenanganLightbox(${index})" style="--tilt:${tilt}" class="kenangan-photo-card polaroid-card cursor-pointer rounded-2xl bg-white/[0.06] p-2 pb-2.5 border border-white/15 relative group mt-2">
+                    ${showTape ? `<span class="washi-tape" style="--tape-rot:${tapeRot};background:${tapeColor};border:1px solid rgba(255,255,255,0.18);"></span>` : ''}
+                    <div class="rounded-xl overflow-hidden bg-slate-900/90 relative aspect-[4/5]">
+                        <img src="${item.src}" alt="${item.title}" loading="lazy" decoding="async" onerror="this.closest('.kenangan-photo-card')?.remove()" class="w-full h-full object-cover object-center block">
+                    </div>
+                    <div class="pt-2 px-1 flex items-center justify-between gap-1.5">
+                        <span class="font-serif-lyric italic text-[11px] text-amber-100/85 truncate">${escapeKenanganHtml(item.title)}</span>
+                        <span class="text-[9px] font-mono text-slate-400/80 flex-shrink-0">#${num}</span>
                     </div>
                 </div>
             `;
@@ -5265,7 +5861,10 @@
         }
         window.closeKenanganLetter = closeKenanganLetter;
 
+        const CE_DIRECTOR_NAME = 'Rizwanda Keysha';
         const CE_FULL_MEMBER_NAMES = [
+            'Rizwanda Keysha',
+            'Roafa Ali Nacofa',
             'Azka Mitsalia Zamzami',
             'Niken Nur Baiti',
             'Muhammad Dzakwan Ikram',
@@ -5284,11 +5883,14 @@
         function renderKenanganCredits() {
             const el = document.getElementById('kenangan-credits-names');
             if (!el || el.dataset.done === '1') return;
-            el.innerHTML = CE_FULL_MEMBER_NAMES.map(n => `
-                <span class="px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs md:text-sm font-medium text-slate-200 hover:border-amber-300/40 hover:text-amber-200 transition-colors">
-                    ${n}
-                </span>
-            `).join('');
+            el.innerHTML = CE_FULL_MEMBER_NAMES.map(n => {
+                const isDir = n === CE_DIRECTOR_NAME;
+                return `
+                    <span class="px-4 py-1.5 rounded-full ${isDir ? 'bg-amber-400/15 border border-amber-300/45 text-amber-200 font-semibold' : 'bg-white/[0.04] border border-white/10 text-slate-200 font-medium'} text-xs md:text-sm hover:border-amber-300/50 hover:text-amber-200 transition-colors inline-flex items-center gap-1.5">
+                        ${escapeKenanganHtml(n)}${isDir ? '<span class="text-[10px] uppercase tracking-wider text-amber-300/90 font-bold">· Dir. of Development</span>' : ''}
+                    </span>
+                `;
+            }).join('');
             el.dataset.done = '1';
         }
 
@@ -5340,6 +5942,318 @@
             }
         }
 
+        // =========================================================================
+        // MINI JOURNEY STATS, REALTIME HUG COUNTER, GUESTBOOK & FILM ROLL CREDITS
+        // =========================================================================
+        let kenanganStatsAnimated = false;
+        function animateKenanganStats() {
+            if (kenanganStatsAnimated) return;
+            kenanganStatsAnimated = true;
+            document.querySelectorAll('[data-kstat]').forEach(el => {
+                const target = parseInt(el.dataset.kstat || '0', 10);
+                const start = performance.now();
+                const dur = target > 100 ? 1200 : 800;
+                function step(now) {
+                    const p = Math.min(1, (now - start) / dur);
+                    const eased = 1 - Math.pow(1 - p, 3);
+                    el.textContent = String(Math.round(target * eased));
+                    if (p < 1) requestAnimationFrame(step);
+                }
+                requestAnimationFrame(step);
+            });
+        }
+
+        function escapeKenanganHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
+        let kenanganHugTotal = 0;
+        let kenanganGuestbookInit = false;
+
+        function populateGuestbookSenderSelect() {
+            const sel = document.getElementById('gb-from');
+            if (!sel || sel.options.length > 0) return;
+            let opts = '<option value="" disabled selected>Pilih namamu...</option>';
+            CE_FULL_MEMBER_NAMES.forEach(n => {
+                opts += `<option value="${escapeKenanganHtml(n)}">${escapeKenanganHtml(n)}</option>`;
+            });
+            opts += '<option value="CE Family (Anonim)">CE Family (Anonim)</option>';
+            sel.innerHTML = opts;
+        }
+
+        async function loadKenanganHugs() {
+            const countEl = document.getElementById('kenangan-hug-count');
+            const localVal = parseInt(localStorage.getItem('ce2026_hugs') || '0', 10) || 0;
+            kenanganHugTotal = Math.max(kenanganHugTotal, localVal);
+            if (countEl) countEl.textContent = String(kenanganHugTotal);
+            try {
+                const res = await fetch(`${RTDB_URL}/kenangan_hugs.json`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (typeof data === 'number' && data >= kenanganHugTotal) {
+                        kenanganHugTotal = data;
+                        try { localStorage.setItem('ce2026_hugs', String(kenanganHugTotal)); } catch (e) { }
+                        if (countEl) countEl.textContent = String(kenanganHugTotal);
+                    }
+                }
+            } catch (e) { }
+        }
+
+        function spawnFloatingHugHearts(evt) {
+            const rect = evt?.currentTarget?.getBoundingClientRect();
+            const baseX = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+            const baseY = rect ? rect.top : window.innerHeight / 2;
+            const icons = ['🤍', '💛', '✨', '🫂', '❤️'];
+            for (let i = 0; i < 6; i++) {
+                const span = document.createElement('span');
+                span.className = 'hug-heart-particle text-lg sm:text-xl';
+                span.textContent = icons[i % icons.length];
+                const drift = Math.round((Math.random() - 0.5) * 110);
+                const rot = Math.round((Math.random() - 0.5) * 40);
+                span.style.left = `${baseX + (Math.random() - 0.5) * 40}px`;
+                span.style.top = `${baseY}px`;
+                span.style.setProperty('--drift', `${drift}px`);
+                span.style.setProperty('--rot', `${rot}deg`);
+                document.body.appendChild(span);
+                setTimeout(() => span.remove(), 1550);
+            }
+        }
+
+        async function sendKenanganHug(evt) {
+            playKenanganSfx('hug');
+            spawnFloatingHugHearts(evt);
+            kenanganHugTotal++;
+            const countEl = document.getElementById('kenangan-hug-count');
+            if (countEl) countEl.textContent = String(kenanganHugTotal);
+            try { localStorage.setItem('ce2026_hugs', String(kenanganHugTotal)); } catch (e) { }
+            try {
+                await fetch(`${RTDB_URL}/kenangan_hugs.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(kenanganHugTotal)
+                });
+            } catch (e) { }
+        }
+        window.sendKenanganHug = sendKenanganHug;
+
+        function renderGuestbookList(notes) {
+            const listEl = document.getElementById('kenangan-guestbook-list');
+            const badgeEl = document.getElementById('guestbook-count-badge');
+            if (!listEl) return;
+            const sorted = [...notes].sort((a, b) => (b.ts || 0) - (a.ts || 0));
+            if (badgeEl) badgeEl.textContent = `${sorted.length} pesan`;
+            if (!sorted.length) {
+                listEl.innerHTML = '<div class="sm:col-span-2 text-center py-6 text-xs text-slate-400 italic">Belum ada pesan yang tertulis. Jadilah yang pertama meninggalkan jejak buat CE Family 2026 💛</div>';
+                return;
+            }
+            listEl.innerHTML = sorted.map(n => `
+                <div class="rounded-2xl bg-slate-900/75 border border-white/10 p-4 space-y-2 shadow-inner">
+                    <div class="flex items-center justify-between gap-2 text-[11px]">
+                        <span class="font-bold text-amber-200 truncate">${escapeKenanganHtml(n.from)}</span>
+                        <span class="text-slate-400 truncate">→ ${escapeKenanganHtml(n.to || 'Semua CE Family 2026')}</span>
+                    </div>
+                    <p class="font-serif-lyric italic text-xs sm:text-sm text-slate-200 leading-relaxed break-words">"${escapeKenanganHtml(n.msg)}"</p>
+                </div>
+            `).join('');
+        }
+
+        function getLocalGuestbookNotes() {
+            try { return JSON.parse(localStorage.getItem('ce2026_guestbook') || '[]'); } catch (e) { return []; }
+        }
+
+        async function loadKenanganGuestbook() {
+            const localNotes = getLocalGuestbookNotes();
+            renderGuestbookList(localNotes);
+            try {
+                const res = await fetch(`${RTDB_URL}/kenangan_guestbook.json`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const remoteNotes = [];
+                    if (data && typeof data === 'object') {
+                        Object.values(data).forEach(v => {
+                            if (v && v.msg) remoteNotes.push(v);
+                        });
+                    }
+                    if (remoteNotes.length) {
+                        const seen = new Set(remoteNotes.map(x => `${x.from}|${x.msg}`));
+                        const merged = [...remoteNotes, ...localNotes.filter(x => !seen.has(`${x.from}|${x.msg}`))];
+                        renderGuestbookList(merged);
+                    }
+                }
+            } catch (e) { }
+        }
+
+        async function submitKenanganNote(evt) {
+            evt.preventDefault();
+            const fromEl = document.getElementById('gb-from');
+            const toEl = document.getElementById('gb-to');
+            const msgEl = document.getElementById('gb-msg');
+            const btnEl = document.getElementById('gb-submit-btn');
+            const from = (fromEl?.value || '').trim();
+            const to = (toEl?.value || '').trim() || 'Semua CE Family 2026';
+            const msg = (msgEl?.value || '').trim();
+            if (!from || !msg) return;
+
+            const note = { from, to, msg, ts: Date.now() };
+            const localNotes = getLocalGuestbookNotes();
+            localNotes.push(note);
+            try { localStorage.setItem('ce2026_guestbook', JSON.stringify(localNotes)); } catch (e) { }
+
+            if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Mengirim...'; }
+            try {
+                await fetch(`${RTDB_URL}/kenangan_guestbook.json`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(note)
+                });
+            } catch (e) { }
+            if (btnEl) {
+                btnEl.disabled = false;
+                btnEl.innerHTML = '<i data-lucide="send" class="w-3.5 h-3.5"></i> Kirim Pesan';
+                safeCreateIcons();
+            }
+            if (msgEl) msgEl.value = '';
+            if (toEl) toEl.value = '';
+            playKenanganSfx('hug');
+            showToast('Pesan perpisahanmu sudah tersimpan 💛', 'success');
+            loadKenanganGuestbook();
+        }
+        window.submitKenanganNote = submitKenanganNote;
+
+        function initKenanganGuestbookAndHugs() {
+            populateGuestbookSenderSelect();
+            loadKenanganHugs();
+            loadKenanganGuestbook();
+            if (!kenanganGuestbookInit) {
+                kenanganGuestbookInit = true;
+                bindLightboxTouchSwipe();
+            }
+        }
+
+        let creditsSavedScrollY = 0;
+
+        function openRollCredits(customDurationSec) {
+            const modal = document.getElementById('kenangan-credits-modal');
+            const cont = document.getElementById('film-roll-content');
+            const pauseBtn = document.getElementById('credits-pause-btn');
+            if (!modal || !cont) return;
+
+            stopGalleryAutoScroll();
+            creditsSavedScrollY = window.scrollY || 0;
+            // Pause heavy background rendering & slideshow so compositor runs at locked 60fps
+            stopCinemaSlideshow();
+            const barEl = document.getElementById('cinema-slide-bar');
+            if (barEl && typeof gsap !== 'undefined') gsap.getTweensOf(barEl).forEach(t => t.pause());
+            document.getElementById('kenangan-memories-stage')?.classList.add('hidden');
+            document.getElementById('kenangan-embers-layer')?.classList.add('hidden');
+            document.getElementById('kenangan-side-decor')?.classList.add('hidden');
+
+            const albums = (window.KENANGAN_ALBUMS || []).map(a => a.title);
+            const durSec = (typeof customDurationSec === 'number' && isFinite(customDurationSec))
+                ? Math.max(18, Math.min(42, Math.round(customDurationSec)))
+                : 34;
+            cont.style.setProperty('--roll-dur', `${durSec}s`);
+            cont.classList.remove('film-roll-running', 'film-roll-paused');
+            cont.innerHTML = `
+                <div class="space-y-3 pt-6">
+                    <p class="text-[11px] uppercase tracking-[0.35em] text-amber-300 font-bold">A Year We'll Never Forget</p>
+                    <h2 class="text-3xl sm:text-5xl font-black tracking-tight bg-gradient-to-r from-amber-200 via-white to-rose-200 bg-clip-text text-transparent">CREATIVE ENTERPRISE 2026</h2>
+                    <p class="font-serif-lyric italic text-slate-400 text-sm">15 Desember 2026 · Purna Tugas</p>
+                </div>
+                <div class="space-y-2.5">
+                    <p class="text-[11px] uppercase tracking-[0.3em] text-amber-300 font-bold">Director of Development</p>
+                    <div class="font-serif-lyric text-xl sm:text-2xl text-amber-100">${escapeKenanganHtml(CE_DIRECTOR_NAME)}</div>
+                </div>
+                <div class="space-y-4">
+                    <p class="text-[11px] uppercase tracking-[0.3em] text-rose-300 font-bold">Starring · CE Family 2026</p>
+                    <p class="text-xs text-slate-400">4 C-Level & 10 Staff</p>
+                    <div class="space-y-2.5 font-serif-lyric text-lg sm:text-xl text-white">
+                        ${CE_FULL_MEMBER_NAMES.filter(n => n !== CE_DIRECTOR_NAME).map(n => `<div>${escapeKenanganHtml(n)}</div>`).join('')}
+                    </div>
+                </div>
+                <div class="space-y-3">
+                    <p class="text-[11px] uppercase tracking-[0.3em] text-amber-300 font-bold">Chapters & Memories</p>
+                    <div class="space-y-1.5 text-sm text-slate-300">
+                        ${albums.map(t => `<div>${escapeKenanganHtml(t)}</div>`).join('')}
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <p class="text-[11px] uppercase tracking-[0.3em] text-slate-400 font-bold">Original Soundtrack</p>
+                    <p class="font-serif-lyric italic text-lg text-amber-100">Merry Christmas I Miss You</p>
+                </div>
+                <div class="space-y-3 pb-16">
+                    <p class="font-serif-lyric italic text-xl sm:text-2xl text-white">"Satu nama saja nggak ada, ceritanya nggak akan sama."</p>
+                    <p class="text-sm text-amber-200 font-bold tracking-widest uppercase pt-4">See you, Creative Enterprise 2027</p>
+                    <p class="text-xs text-slate-500 pt-2">— Fin —</p>
+                </div>
+            `;
+            modal.classList.remove('hidden');
+            if (pauseBtn) pauseBtn.textContent = 'Jeda';
+            safeCreateIcons();
+
+            requestAnimationFrame(() => {
+                const startY = Math.round(window.innerHeight * 0.88);
+                const endY = -Math.round(cont.scrollHeight + 120);
+                cont.style.setProperty('--roll-start', `${startY}px`);
+                cont.style.setProperty('--roll-end', `${endY}px`);
+                void cont.offsetWidth;
+                cont.classList.add('film-roll-running');
+            });
+        }
+        window.openRollCredits = openRollCredits;
+
+        function toggleRollCreditsPause() {
+            const cont = document.getElementById('film-roll-content');
+            const pauseBtn = document.getElementById('credits-pause-btn');
+            if (!cont) return;
+            const paused = cont.classList.toggle('film-roll-paused');
+            if (pauseBtn) pauseBtn.textContent = paused ? 'Lanjut' : 'Jeda';
+        }
+        window.toggleRollCreditsPause = toggleRollCreditsPause;
+
+        function closeRollCredits(skipResume = false) {
+            const modal = document.getElementById('kenangan-credits-modal');
+            const cont = document.getElementById('film-roll-content');
+            if (cont) cont.classList.remove('film-roll-running', 'film-roll-paused');
+            if (modal && !modal.classList.contains('hidden')) {
+                modal.classList.add('hidden');
+                if (activeTab === 'kenangan') {
+                    document.getElementById('kenangan-memories-stage')?.classList.remove('hidden');
+                    document.getElementById('kenangan-embers-layer')?.classList.remove('hidden');
+                    document.getElementById('kenangan-side-decor')?.classList.remove('hidden');
+                    if (!skipResume) {
+                        window.scrollTo(0, creditsSavedScrollY);
+                        const audio = document.getElementById('kenangan-audio');
+                        if (audio && !audio.paused) {
+                            const barEl = document.getElementById('cinema-slide-bar');
+                            if (barEl && typeof gsap !== 'undefined') gsap.getTweensOf(barEl).forEach(t => t.resume());
+                            startCinemaSlideshow();
+                        }
+                    }
+                }
+            }
+        }
+        window.closeRollCredits = closeRollCredits;
+
+        function bindLightboxTouchSwipe() {
+            const area = document.getElementById('lb-swipe-area');
+            if (!area || area.dataset.swipeBound === '1') return;
+            area.dataset.swipeBound = '1';
+            let startX = 0;
+            area.addEventListener('touchstart', e => {
+                if (e.touches && e.touches.length) startX = e.touches[0].clientX;
+            }, { passive: true });
+            area.addEventListener('touchend', e => {
+                if (!e.changedTouches || !e.changedTouches.length) return;
+                const dx = e.changedTouches[0].clientX - startX;
+                if (Math.abs(dx) > 45) {
+                    stepKenanganLightbox(dx < 0 ? 1 : -1);
+                }
+            }, { passive: true });
+        }
+
         function openKenanganLightbox(idx) {
             if (!kenanganLightboxList.length) return;
             kenanganLightboxIdx = idx;
@@ -5348,10 +6262,16 @@
             const img = document.getElementById('lb-img');
             const title = document.getElementById('lb-album-title');
             const counter = document.getElementById('lb-counter');
+            const dl = document.getElementById('lb-download');
             if (!lb || !img) return;
             img.src = item.src;
             if (title) title.textContent = item.title;
             if (counter) counter.textContent = `${idx + 1} / ${kenanganLightboxList.length}`;
+            if (dl) {
+                dl.href = item.src;
+                const safeTitle = (item.title || 'momen').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                dl.download = `kenangan-ce2026-${safeTitle}-${idx + 1}.webp`;
+            }
             lb.classList.remove('hidden');
             safeCreateIcons();
         }
@@ -5370,6 +6290,10 @@
         window.stepKenanganLightbox = stepKenanganLightbox;
 
         document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeRollCredits();
+                closeKenanganLetter();
+            }
             const lb = document.getElementById('kenangan-lightbox');
             if (!lb || lb.classList.contains('hidden')) return;
             if (e.key === 'Escape') closeKenanganLightbox();
